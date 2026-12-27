@@ -24,6 +24,14 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { VisualPlaygroundType } from "@/types/lesson";
+import {
+  AsyncLoadingTrapPlayground,
+  EnvDeployBridgePlayground,
+  IdorUrlSliderPlayground,
+  NPlusOneMeterPlayground,
+  RaceConditionDuelPlayground,
+  RlsPolicyFilterPlayground,
+} from "./AdvancedVisualWidgets";
 
 interface InteractiveVisualWidgetProps {
   type: VisualPlaygroundType;
@@ -41,6 +49,18 @@ export function InteractiveVisualWidget({ type }: InteractiveVisualWidgetProps) 
       return <EnvVaultPlayground />;
     case "auth-vs-rls":
       return <AuthVsRlsPlayground />;
+    case "async-loading-trap":
+      return <AsyncLoadingTrapPlayground />;
+    case "env-deploy-bridge":
+      return <EnvDeployBridgePlayground />;
+    case "rls-policy-filter":
+      return <RlsPolicyFilterPlayground />;
+    case "idor-url-slider":
+      return <IdorUrlSliderPlayground />;
+    case "n-plus-one-meter":
+      return <NPlusOneMeterPlayground />;
+    case "race-condition-duel":
+      return <RaceConditionDuelPlayground />;
   }
 }
 

@@ -21,6 +21,7 @@ import {
 } from "@/data/devTreeData";
 import { computeDynamicNodeStatuses } from "@/data/devTreeCaseLinks";
 import { loadProgress } from "@/engine/simulatorEngine";
+import { loadLessonProgress } from "@/engine/lessonProgress";
 import type { CaseSlug } from "@/types/case";
 import {
   buildHorizontalTreeLayout,
@@ -74,9 +75,13 @@ function DevTreeFlowInner() {
   const [activeFilter, setActiveFilter] = useState<CategoryFilterId>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [completedSlugs, setCompletedSlugs] = useState<CaseSlug[]>([]);
+  const [completedLessonSlugs, setCompletedLessonSlugs] = useState<string[]>([]);
 
   useEffect(() => {
-    const sync = () => setCompletedSlugs(loadProgress().completedSlugs);
+    const sync = () => {
+      setCompletedSlugs(loadProgress().completedSlugs);
+      setCompletedLessonSlugs(loadLessonProgress().completedSlugs);
+    };
     sync();
     window.addEventListener("anti-vibecoding:progress-updated", sync);
     window.addEventListener("storage", sync);
@@ -87,8 +92,8 @@ function DevTreeFlowInner() {
   }, []);
 
   const statusOverrides = useMemo(
-    () => computeDynamicNodeStatuses(completedSlugs),
-    [completedSlugs]
+    () => computeDynamicNodeStatuses(completedSlugs, completedLessonSlugs),
+    [completedSlugs, completedLessonSlugs]
   );
 
   const focusTargetRef = useRef<{
@@ -480,6 +485,7 @@ function DevTreeFlowInner() {
         node={selectedNode}
         statusOverrides={statusOverrides}
         completedSlugs={completedSlugs}
+        completedLessonSlugs={completedLessonSlugs}
         onClose={handleCloseDrawer}
         onNavigateToNode={handleNavigateToNode}
       />

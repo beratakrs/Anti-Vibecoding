@@ -10,7 +10,13 @@ export type VisualPlaygroundType =
   | "api-json-postman"
   | "f12-xray"
   | "env-vault"
-  | "auth-vs-rls";
+  | "auth-vs-rls"
+  | "async-loading-trap"
+  | "env-deploy-bridge"
+  | "rls-policy-filter"
+  | "idor-url-slider"
+  | "n-plus-one-meter"
+  | "race-condition-duel";
 
 export interface LessonTierMeta {
   tier: LessonTier;

@@ -23,6 +23,7 @@ import {
   type DevTreeStatus,
 } from "@/data/devTreeData";
 import { getLinkedCasesForNode } from "@/data/devTreeCaseLinks";
+import { getLessonsForDevTreeNode, LESSON_TIERS } from "@/data/lessons";
 import type { CaseSlug } from "@/types/case";
 import { NodeIcon } from "@/components/devtree/NodeIcon";
 
@@ -61,6 +62,7 @@ interface NodeDrawerProps {
   node: DevTreeNode | null;
   statusOverrides: Record<string, DevTreeStatus>;
   completedSlugs: CaseSlug[];
+  completedLessonSlugs?: string[];
   onClose: () => void;
   onNavigateToNode: (nodeId: string) => void;
 }
@@ -69,6 +71,7 @@ function NodeDrawerComponent({
   node,
   statusOverrides,
   completedSlugs,
+  completedLessonSlugs = [],
   onClose,
   onNavigateToNode,
 }: NodeDrawerProps) {
@@ -97,6 +100,7 @@ function NodeDrawerComponent({
     : null;
   const statusInfo = effectiveStatus ? STATUS_DISPLAY[effectiveStatus] : null;
   const linkedCases = node ? getLinkedCasesForNode(node.id) : [];
+  const linkedLessons = node ? getLessonsForDevTreeNode(node.id) : [];
 
   return (
     <aside
@@ -210,6 +214,60 @@ function NodeDrawerComponent({
                 {node.vibecodingWarning}
               </p>
             </section>
+
+            {/* 2.4. Bağlı Görsel Eğitimler (3 Dakikada Öğren) */}
+            {linkedLessons.length > 0 && (
+              <section className="rounded-xl border border-emerald-400/35 bg-emerald-500/[0.07] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                    <BookOpen className="h-4 w-4 shrink-0" />
+                    <h3>Görsel Eğitim ({linkedLessons.length})</h3>
+                  </div>
+                  <span className="text-[10px] text-emerald-200/80">
+                    Önce 3 dk&apos;da öğren
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {linkedLessons.map((lesson) => {
+                    const isDone = completedLessonSlugs.includes(lesson.slug);
+                    const tierMeta = LESSON_TIERS[lesson.tier];
+                    return (
+                      <Link
+                        key={lesson.slug}
+                        href={`/learn/${lesson.slug}`}
+                        className={`group flex flex-col gap-1.5 rounded-xl border p-3 transition-all ${
+                          isDone
+                            ? "border-emerald-400/45 bg-emerald-500/12 hover:bg-emerald-500/18"
+                            : "border-white/12 bg-[#0B1222]/90 hover:border-emerald-400/50 hover:bg-[#102030]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] font-semibold text-emerald-300">
+                            {tierMeta.code} · {lesson.code} · ~{lesson.durationMinutes} dk
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-semibold text-amber-200">
+                              +{lesson.xpReward} XP
+                            </span>
+                            {isDone && (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-xs font-semibold text-slate-100 group-hover:text-emerald-200">
+                          {lesson.title}
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-emerald-300 pt-0.5">
+                          <span>{isDone ? "Tamamlandı — Tekrar İncele" : "Görsel Dersi Başlat"}</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             {/* 2.5. Bağlı Canlı Arenalar (Anti-Vibecoding Köprüsü) */}
             {linkedCases.length > 0 && (

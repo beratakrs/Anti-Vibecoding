@@ -1,5 +1,6 @@
 import { CASE_CATALOG } from "@/data/cases";
 import { DEV_TREE_NODE_MAP, DEV_TREE_NODES, type DevTreeStatus } from "@/data/devTreeData";
+import { LESSONS } from "@/data/lessons";
 import type { CaseCatalogItem, CaseSlug } from "@/types/case";
 
 /**
@@ -33,13 +34,25 @@ export function getLinkedCasesForNode(nodeId: string): CaseCatalogItem[] {
  * - Parent/ancestor branches automatically reflect progress of their descendants.
  */
 export function computeDynamicNodeStatuses(
-  completedSlugs: CaseSlug[]
+  completedSlugs: CaseSlug[],
+  completedLessonSlugs: string[] = []
 ): Record<string, DevTreeStatus> {
   const completedSet = new Set<CaseSlug>(completedSlugs);
+  const completedLessonSet = new Set<string>(completedLessonSlugs);
   const statuses: Record<string, DevTreeStatus> = {};
 
   for (const node of DEV_TREE_NODES) {
     statuses[node.id] = node.status;
+  }
+
+  // Pass 0: lessons completed directly elevate linked nodes to at least "learning"
+  for (const lesson of LESSONS) {
+    if (!completedLessonSet.has(lesson.slug)) continue;
+    for (const nodeId of lesson.devTreeNodeIds) {
+      if (DEV_TREE_NODE_MAP[nodeId] && statuses[nodeId] === "planned") {
+        statuses[nodeId] = "learning";
+      }
+    }
   }
 
   // Pass 1: direct linked nodes

@@ -686,13 +686,13 @@ export const LESSONS: LessonModule[] = [
   },
 
   // =========================================================================
-  // SEVİYE 1 — TEMEL SİSTEM DENETÇİSİ (FAZ 7)
+  // SEVİYE 1 — TEMEL SİSTEM DENETÇİSİ (AKTİF)
   // =========================================================================
   {
     slug: "http-durum-kodlari-ve-hata-avciligi",
     code: "L1-01",
     tier: 1,
-    availability: "coming-soon",
+    availability: "active",
     title: "HTTP Durum Kodları ve Async Hata Avcılığı",
     subtitle:
       "Sonsuz dönen loading ikonlarını, kopan istekleri ve sessiz yutulan hataları yakalama rehberi.",
@@ -701,12 +701,114 @@ export const LESSONS: LessonModule[] = [
     devTreeCategory: "cs",
     devTreeNodeIds: ["cs-networks", "web-devtools"],
     linkedCaseSlug: "infinite-loading-cors",
+    analogy: {
+      headline: "try / catch / finally = Emniyet Kemeri + Hava Yastığı + Kapı Açıcı",
+      subtitle:
+        "Ağ istekleri her zaman başarılı dönmez. İnternet kopabilir, sunucu 500 verebilir. Kodun buna hazırlıklı değilse ekran donar.",
+      metaphorCards: [
+        {
+          id: "try",
+          role: "Normal Sürüş",
+          techName: "try { ... }",
+          emojiOrTag: "MUTLU YOL",
+          description: "API isteğinin normalde çalıştığı blok. Her şey yolundaysa burası biter.",
+          visibility: "public",
+        },
+        {
+          id: "catch",
+          role: "Hava Yastığı",
+          techName: "catch (err) { ... }",
+          emojiOrTag: "HATA YAKALAYICI",
+          description: "İstek patladığında uygulamanın çökmesini engeller ve kullanıcıya anlamlı bir hata mesajı gösterir.",
+          visibility: "public",
+        },
+        {
+          id: "finally",
+          role: "Her Koşulda Kapanan Kilit",
+          techName: "finally { setLoading(false) }",
+          emojiOrTag: "GARANTİ ÇALIŞIR",
+          description: "İstek başarılı da olsa, 500 de dönse mutlaka çalışır. Sonsuz loading ikonu belasını kökten bitirir.",
+          visibility: "private",
+        },
+      ],
+      keyTakeaway:
+        "Bir ekranda 'Yükleniyor...' ikonu sonsuza kadar dönüyorsa %95 ihtimalle `setLoading(false)` satırı `finally` bloğunda değildir.",
+    },
+    visual: {
+      title: "Canlı Deney: Sonsuz Dönen Loading İkonunu Yakala",
+      instruction:
+        "Önce 'try/finally YOK' modunda 500 hatasını tetikle, ardından 'try/catch/finally VAR' moduna geçip farkı gör.",
+      playgroundType: "async-loading-trap",
+      ahaNote:
+        "Kullanıcı hatayı görmezden gelen bir sitede asla beklemez; temiz bir hata mesajı + 'Tekrar Dene' butonu güven kazandırır.",
+    },
+    codeRadar: {
+      title: "AI'ın Yazdığı Async Fonksiyonda Neye Bakmalısın?",
+      subtitle: "Loading state kullanan her fonksiyonda `finally` bloğunu ara:",
+      fileName: "components/DataLoader.tsx",
+      codeLines: [
+        "setLoading(true);",
+        "try {",
+        "  const res = await fetch('/api/dashboard');",
+        "  if (!res.ok) throw new Error('Sunucu hatası: ' + res.status);",
+        "  setData(await res.json());",
+        "} catch (err) {",
+        "  setError('Veri yüklenemedi, lütfen tekrar deneyin.');",
+        "} finally {",
+        "  setLoading(false); // ✅ Hata olsa bile loading durur!",
+        "}",
+      ],
+      annotations: [
+        {
+          id: "res-ok-check",
+          lineNumber: 4,
+          label: "res.ok Kontrolü",
+          severity: "safe",
+          explanation:
+            "fetch() 404 veya 500 aldığında otomatik hata fırlatmaz; res.ok kontrolüyle hatayı catch bloğuna kendin yönlendirmelisin.",
+        },
+        {
+          id: "finally-block",
+          lineNumber: 9,
+          label: "finally { setLoading(false) }",
+          severity: "safe",
+          explanation:
+            "Hata fırlasa da başarılı dönse de loading göstergesini garanti olarak kapatır.",
+        },
+      ],
+      aiPromptTip:
+        'AI\'a şu talimatı ver: "Tüm async fetch işlemlerini try/catch/finally içine al, !res.ok kontrolü yap ve setLoading(false) çağrısını mutlaka finally bloğuna koy."',
+    },
+    reflexCheck: {
+      prompt:
+        "Bir API 500 Internal Server Error döndüğünde `setLoading(false)` satırının mutlaka çalışması için onu nereye koymalısın?",
+      options: [
+        {
+          id: "opt-try-end",
+          label: "Sadece try bloğunun en sonuna",
+          isCorrect: false,
+          feedback: "Yukarıda hata fırlatılırsa try bloğunun sonuna hiç ulaşılmaz ve loading takılı kalır.",
+        },
+        {
+          id: "opt-finally",
+          label: "finally { setLoading(false) } bloğunun içine",
+          isCorrect: true,
+          feedback: "Doğru! finally bloğu hem başarı hem hata durumunda garanti olarak çalışır.",
+        },
+        {
+          id: "opt-none",
+          label: "Hiç koymaya gerek yok, tarayıcı otomatik kapatır",
+          isCorrect: false,
+          feedback: "React state'ini tarayıcı otomatik değiştirmez; sen kapatmazsan sonsuza kadar döner.",
+        },
+      ],
+    },
   },
   {
     slug: "git-deploy-ve-ortam-farklari",
     code: "L1-02",
     tier: 1,
-    availability: "coming-soon",
+    availability: "active",
     title: '"Bende Çalışıyor": Localhost, Vercel ve Ortam Değişkenleri',
     subtitle:
       "Bilgisayarında çalışan kod canlıya çıkınca neden patlar? Build, Runtime ve Env ayrımı.",
@@ -714,16 +816,117 @@ export const LESSONS: LessonModule[] = [
     xpReward: 60,
     devTreeCategory: "tools",
     devTreeNodeIds: ["tools"],
+    linkedCaseSlug: "localhost-in-production",
+    analogy: {
+      headline: "Localhost = Evindeki Mutfak, Vercel = Canlı Restoran Şubesi",
+      subtitle:
+        "Evindeki baharatlık (`.env.local`) güvenlik gereği GitHub'a gönderilmez. Canlı şubeye (Vercel) baharatları ayrıca koymazsan yemekler patlar!",
+      metaphorCards: [
+        {
+          id: "local-env",
+          role: "Evdeki Kasa",
+          techName: ".env.local",
+          emojiOrTag: "SADECE SENDE",
+          description: ".gitignore sayesinde GitHub'a asla gitmez. Sadece senin bilgisayarında çalışır.",
+          visibility: "private",
+        },
+        {
+          id: "vercel-env",
+          role: "Canlı Sunucu Kasası",
+          techName: "Vercel Environment Variables",
+          emojiOrTag: "CANLI PANEL",
+          description: "Deploy ettikten sonra gizli anahtarları Vercel Dashboard → Settings → Environment Variables'a ayrıca eklemelisin.",
+          visibility: "private",
+        },
+        {
+          id: "relative-url",
+          role: "Ortam-Bağımsız Adres",
+          techName: "fetch('/api/...')",
+          emojiOrTag: "HER YERDE ÇALIŞIR",
+          description: "Kodda `http://localhost:3000` yazmak yerine `/api/...` yazarsan hem evde hem canlıda sorunsuz çalışır.",
+          visibility: "public",
+        },
+      ],
+      keyTakeaway:
+        "Canlıya çıkınca 500 hatası alıyorsan ilk 2 kontrol: (1) Vercel'e `.env` değişkenlerini ekledin mi? (2) Kodda sabit `localhost` kaldı mı?",
+    },
+    visual: {
+      title: "Canlı Deney: Localhost Çalışıyor Ama Vercel Neden 500 Veriyor?",
+      instruction:
+        "Vercel paneline eksik `DATABASE_URL` değişkenini ekleyip canlı sunucunun nasıl ayağa kalktığını gör.",
+      playgroundType: "env-deploy-bridge",
+      ahaNote:
+        "`.env.local` dosyasının GitHub'a gitmemesi bir hata değil, güvenlik özelliğidir — sadece canlı panele de eklemeyi unutmamalısın!",
+    },
+    codeRadar: {
+      title: "Deploy Öncesi 10 Saniyelik Kontrol Listesi",
+      subtitle: "Canlıda patlamamak için kodda bu 2 deseni ara:",
+      fileName: "src/lib/db.ts",
+      codeLines: [
+        "const dbUrl = process.env.DATABASE_URL;",
+        "if (!dbUrl) {",
+        '  throw new Error("DATABASE_URL ortam değişkeni eksik!");',
+        "}",
+        "// ❌ YANLIŞ: fetch('http://localhost:3000/api/users')",
+        "// ✅ DOĞRU:  fetch('/api/users')",
+      ],
+      annotations: [
+        {
+          id: "env-guard",
+          lineNumber: 2,
+          label: "Açık Env Kontrolü",
+          severity: "safe",
+          explanation:
+            "Eksik env değişkenini net bir hata mesajıyla yakalamak, Vercel Logs içinde sorunu 5 saniyede bulmanı sağlar.",
+        },
+        {
+          id: "no-localhost",
+          lineNumber: 5,
+          label: "Sabit localhost Yasağı",
+          severity: "danger",
+          explanation:
+            "Canlı sitede `localhost:3000` yazarsan her ziyaretçi kendi bilgisayarına bağlanmaya çalışır ve hata alır.",
+        },
+      ],
+      aiPromptTip:
+        'AI\'a şu talimatı ver: "Projede kullanılan tüm process.env değişkenlerini `.env.example` dosyasında listele ve sabit localhost URL\'lerini göreli `/api/...` yollarına çevir."',
+    },
+    reflexCheck: {
+      prompt:
+        "Uygulaman kendi bilgisayarında sorunsuz çalışıyor ama Vercel'e yükleyince tüm API'ler 500 dönüyor. En olası sebep nedir?",
+      options: [
+        {
+          id: "opt-vercel-env",
+          label: ".env.local dosyan GitHub'a gitmediği için Vercel panelinde ortam değişkenleri eksik.",
+          isCorrect: true,
+          feedback:
+            "Tam isabet! .env.local git'e atılmaz; Vercel Settings → Environment Variables bölümüne eklemen gerekir.",
+        },
+        {
+          id: "opt-push-env",
+          label: ".env.local dosyasını .gitignore'dan çıkarıp GitHub'a herkese açık yüklemeliyim.",
+          isCorrect: false,
+          feedback:
+            "ASLA! .env.local dosyasını GitHub'a yüklersen tüm şifrelerin saniyeler içinde çalınır.",
+        },
+        {
+          id: "opt-browser",
+          label: "Chrome yerine Safari kullanmalıyım.",
+          isCorrect: false,
+          feedback: "500 hatası sunucu kaynaklıdır, tarayıcıyla ilgisi yoktur.",
+        },
+      ],
+    },
   },
 
   // =========================================================================
-  // SEVİYE 2 — GÜVENLİK & MİMARİ UZMANI (FAZ 7)
+  // SEVİYE 2 — GÜVENLİK & MİMARİ UZMANI (AKTİF)
   // =========================================================================
   {
     slug: "supabase-rls-kapi-bekcisi",
     code: "L2-01",
     tier: 2,
-    availability: "coming-soon",
+    availability: "active",
     title: "Row Level Security (RLS): Veritabanının Görünmez Bekçisi",
     subtitle:
       "Tablo bazlı erişim yerine satır bazlı `auth.uid() = user_id` filtresinin nasıl çalıştığını görselleştir.",
@@ -732,12 +935,106 @@ export const LESSONS: LessonModule[] = [
     devTreeCategory: "security",
     devTreeNodeIds: ["sec-rls", "db-relational"],
     linkedCaseSlug: "rls-open-database",
+    analogy: {
+      headline: "USING (true) = Kapıya Kilit Takıp Anahtarı Üstünde Bırakmak",
+      subtitle:
+        "AI araçları 'hata vermesin' diye RLS'yi açsa bile sıkça `USING (true)` yazar. Bu kural herkese tüm satırları açar!",
+      metaphorCards: [
+        {
+          id: "rls-off",
+          role: "Kilitsiz Depo",
+          techName: "RLS Disabled",
+          emojiOrTag: "HERKES OKUR",
+          description: "Anon anahtarı olan herkes tablodaki tüm kullanıcı verilerini tek sorguda indirebilir.",
+          visibility: "public",
+        },
+        {
+          id: "using-true",
+          role: "Sahte Kilit (AI Tuzağı)",
+          techName: "USING (true)",
+          emojiOrTag: "YİNE HERKES OKUR",
+          description: "RLS 'açık' görünür ama kural her zaman true döndüğü için hiçbir satırı filtrelemez!",
+          visibility: "public",
+        },
+        {
+          id: "owner-policy",
+          role: "Gerçek Satır Bekçisi",
+          techName: "USING (auth.uid() = user_id)",
+          emojiOrTag: "GÜVENLİ",
+          description: "PostgreSQL her satırı döndürmeden önce isteği yapan kullanıcı ile satır sahibini karşılaştırır.",
+          visibility: "private",
+        },
+      ],
+      keyTakeaway:
+        "RLS'nin açık olması tek başına yetmez; kuralın içinde `USING (true)` değil `auth.uid() = user_id` (ve INSERT/UPDATE için `WITH CHECK`) olmalıdır.",
+    },
+    visual: {
+      title: "Canlı RLS Filtresi: 3 Farklı Politikayı Tablo Üzerinde Test Et",
+      instruction:
+        "RLS Kapalı, `USING (true)` ve `USING (auth.uid() = user_id)` arasında geçiş yaparak hangi satırların sızdığını gör.",
+      playgroundType: "rls-policy-filter",
+      ahaNote:
+        "Gördüğün gibi `USING (true)` ile RLS kapalı olması arasında güvenlik açısından HİÇBİR fark yoktur!",
+    },
+    codeRadar: {
+      title: "SQL Migration Dosyasında Kırmızı Bayrak Avı",
+      subtitle: "AI'ın ürettiği Supabase SQL dosyasında bu satıra dikkat et:",
+      fileName: "supabase/migrations/002_policies.sql",
+      codeLines: [
+        "ALTER TABLE notes ENABLE ROW LEVEL SECURITY;",
+        "-- 🚨 TUZAK: Herkese tüm satırları açar!",
+        'CREATE POLICY "allow_all" ON notes FOR SELECT USING (true);',
+        "",
+        "-- ✅ DOĞRU: Sadece satırın sahibi okuyabilir ve yazabilir:",
+        'CREATE POLICY "owner_only" ON notes FOR ALL',
+        "  USING (auth.uid() = user_id)",
+        "  WITH CHECK (auth.uid() = user_id);",
+      ],
+      annotations: [
+        {
+          id: "trap-true",
+          lineNumber: 3,
+          label: "USING (true) Tuzağı",
+          severity: "danger",
+          explanation:
+            "AI hızlıca çalışsın diye sıkça USING (true) koyar. Özel kullanıcı verisi içeren tablolarda bu kritik sızıntıdır.",
+        },
+        {
+          id: "with-check",
+          lineNumber: 8,
+          label: "WITH CHECK Koruması",
+          severity: "safe",
+          explanation:
+            "USING mevcut satırları okurken, WITH CHECK ise yeni satır eklerken başkasının user_id'siyle veri yazılmasını engeller.",
+        },
+      ],
+      aiPromptTip:
+        'AI\'a şu talimatı ver: "Supabase migration dosyalarındaki tüm `USING (true)` kurallarını denetle. Kullanıcıya özel tablolarda `USING (auth.uid() = user_id)` ve `WITH CHECK (auth.uid() = user_id)` uygula."',
+    },
+    reflexCheck: {
+      prompt:
+        "Supabase'de `notes` tablosunda RLS açık ama kural `USING (true)` olarak yazılmış. Bu tablo güvende mi?",
+      options: [
+        {
+          id: "opt-safe",
+          label: "Evet, RLS açık olduğu için güvenlidir.",
+          isCorrect: false,
+          feedback: "Hayır! USING (true) her satıra izin verir; güvenlik duvarı tamamen boşa düşer.",
+        },
+        {
+          id: "opt-leak",
+          label: "Hayır, USING (true) tüm satırları herkese açar; auth.uid() = user_id ile kısıtlanmalıdır.",
+          isCorrect: true,
+          feedback: "Mükemmel! RLS ancak doğru USING + WITH CHECK koşuluyla gerçek koruma sağlar.",
+        },
+      ],
+    },
   },
   {
     slug: "cors-ve-idor-guvenlik-duvari",
     code: "L2-02",
     tier: 2,
-    availability: "coming-soon",
+    availability: "active",
     title: "CORS Duvarı ve IDOR: URL'deki ID'yi Değiştirince Ne Olur?",
     subtitle:
       "Tarayıcı neden bazen isteği engeller (CORS) ve sunucu neden her kaydın sahibini doğrulamak zorundadır (IDOR)?",
@@ -746,16 +1043,110 @@ export const LESSONS: LessonModule[] = [
     devTreeCategory: "security",
     devTreeNodeIds: ["sec-https-cors", "sec-auth", "sec-session-jwt"],
     linkedCaseSlug: "idor-invoice-exposure",
+    analogy: {
+      headline: "IDOR = Kargo Şubesinde Başkasının Takip Numarasını Söyleyip Paketini Almak",
+      subtitle:
+        "Sadece 'sipariş numarasını biliyor' diye birine paketi veremezsin; kimliğindeki isimle paketteki isim eşleşmelidir!",
+      metaphorCards: [
+        {
+          id: "idor",
+          role: "Sahiplik Kontrolsüz API",
+          techName: "IDOR Açığı",
+          emojiOrTag: "KRİTİK RİSK",
+          description: "`/api/invoices/1042` yerine `1043` yazan kişi başkasının faturasını görebiliyorsa bu IDOR açığıdır.",
+          visibility: "public",
+        },
+        {
+          id: "ownership",
+          role: "Kimlik Eşleştirme",
+          techName: "WHERE id = $1 AND user_id = $2",
+          emojiOrTag: "GERÇEK KİLİT",
+          description: "Sunucu her zaman oturumdaki `session.user.id` ile istenen kaydın sahibini eşleştirmelidir.",
+          visibility: "private",
+        },
+        {
+          id: "cors",
+          role: "Tarayıcı Güvenlik Görevlisi",
+          techName: "CORS Politikası",
+          emojiOrTag: "DOMAIN İZNİ",
+          description: "Başka bir sitenin senin API'ne izinsiz istek atmasını engeller. `*` (herkese açık) yerine sadece kendi domain'ine izin ver.",
+          visibility: "private",
+        },
+      ],
+      keyTakeaway:
+        "URL veya body içinden gelen hiçbir ID'ye güvenme; veritabanı sorgusuna her zaman `AND user_id = session.user.id` şartını ekle.",
+    },
+    visual: {
+      title: "Canlı IDOR Deneyi: URL'deki Fatura Numarasını 1 Artır",
+      instruction:
+        "Önce Sahiplik Kontrolü kapalıyken #1043 faturasına geçip sızıntıyı gör, sonra kilidi açıp 403 engellemesini test et.",
+      playgroundType: "idor-url-slider",
+      ahaNote:
+        "Saldırganlar otomatik script ile `/api/invoices/1`'den `/api/invoices/10000`'e kadar tüm müşterilerin verisini 10 saniyede çekebilir!",
+    },
+    codeRadar: {
+      title: "Tek Satırlık Farkla IDOR Açığını Kapatmak",
+      subtitle: "Sunucu sorgusunda `user_id` filtresinin olup olmadığına bak:",
+      fileName: "src/app/api/invoices/[id]/route.ts",
+      codeLines: [
+        "const session = await getServerSession();",
+        "// 🚨 IDOR AÇIĞI: Sadece fatura ID'sine bakıyor!",
+        "const bad = await db.invoices.findUnique({ where: { id } });",
+        "",
+        "// ✅ GÜVENLİ: Fatura ID + Oturum Sahibi birlikte kontrol edilir:",
+        "const safe = await db.invoices.findFirst({",
+        "  where: { id, userId: session.user.id },",
+        "});",
+      ],
+      annotations: [
+        {
+          id: "idor-bad",
+          lineNumber: 3,
+          label: "Sadece id ile Sorgu (IDOR)",
+          severity: "danger",
+          explanation:
+            "Giriş yapmış herhangi biri başkasının fatura ID'sini tahmin ederek tüm kaydı okuyabilir.",
+        },
+        {
+          id: "idor-safe",
+          lineNumber: 7,
+          label: "userId: session.user.id Şartı",
+          severity: "safe",
+          explanation:
+            "Kayıt sadece hem ID tutuyorsa hem de oturumdaki kullanıcıya aitse döner; aksi halde 403/404 verilir.",
+        },
+      ],
+      aiPromptTip:
+        'AI\'a şu talimatı ver: "Tüm dinamik `[id]` API rotalarında IDOR kontrolü ekle: veritabanı sorgusunu her zaman `session.user.id` sahiplik filtresiyle sınırla ve eşleşmezse 403 Forbidden dön."',
+    },
+    reflexCheck: {
+      prompt:
+        "Giriş yapmış bir kullanıcı `/api/orders/500` yerine `/api/orders/501` yazarak başka bir müşterinin siparişini görebiliyor. Bu açığın adı ve çözümü nedir?",
+      options: [
+        {
+          id: "opt-idor",
+          label: "IDOR açığı — Sunucu sorgusunda `order.userId === session.user.id` sahiplik kontrolü eklenmeli.",
+          isCorrect: true,
+          feedback: "Tam isabet! IDOR en yaygın vibecoding açıklarından biridir ve çözümü sunucuda sahiplik kontrolüdür.",
+        },
+        {
+          id: "opt-uuid",
+          label: "Sadece ID'leri biraz daha uzun yapmak yeterlidir, yetki kontrolüne gerek yok.",
+          isCorrect: false,
+          feedback: "UUID tahmin etmeyi zorlaştırır ama yetki kontrolünün yerini asla tutmaz; link paylaşılırsa veri yine sızar.",
+        },
+      ],
+    },
   },
 
   // =========================================================================
-  // SEVİYE 3 — KIDEMLİ MİMAR (FAZ 7)
+  // SEVİYE 3 — KIDEMLİ MİMAR (AKTİF)
   // =========================================================================
   {
     slug: "n-plus-one-ve-indexleme",
     code: "L3-01",
     tier: 3,
-    availability: "coming-soon",
+    availability: "active",
     title: "N+1 Sorgu Fırtınası ve B-Tree Index Mantığı",
     subtitle:
       "10 kullanıcıda uçan uygulama 100 kullanıcıda neden kilitlenir? Döngü içi sorguyu tek JOIN'e indirme.",
@@ -764,12 +1155,105 @@ export const LESSONS: LessonModule[] = [
     devTreeCategory: "systems",
     devTreeNodeIds: ["db-indexing-tx", "sd-scalability"],
     linkedCaseSlug: "n-plus-one-collapse",
+    analogy: {
+      headline: "N+1 = Markete 100 Ürün İçin 100 Kez Tek Tek Gidip Gelmek",
+      subtitle:
+        "10 ürün varken fark etmezsin ama 500 kullanıcı geldiğinde veritabanına 501 ayrı istek atmak sunucuyu saniyeler içinde kilitler.",
+      metaphorCards: [
+        {
+          id: "n-plus-one",
+          role: "100 Ayrı Gidiş-Geliş",
+          techName: "for (...) { await db.query() }",
+          emojiOrTag: "DARBOĞAZ",
+          description: "Önce 1 sorguda kullanıcıları çekip, sonra her kullanıcı için döngü içinde ayrı ayrı sipariş sorgusu atmak.",
+          visibility: "public",
+        },
+        {
+          id: "single-join",
+          role: "Tek Alışveriş Listesi",
+          techName: "JOIN / IN (...)",
+          emojiOrTag: "1 SORGU",
+          description: "Tüm kullanıcıları ve siparişlerini tek bir SQL JOIN sorgusuyla tek seferde veritabanından çekmek.",
+          visibility: "private",
+        },
+        {
+          id: "btree-index",
+          role: "Kitabın İçindekiler Kısmı",
+          techName: "CREATE INDEX ON orders(user_id)",
+          emojiOrTag: "MİLİSANİYE HIZ",
+          description: "Index yoksa veritabanı tüm tabloyu baştan sona (Seq Scan) tarar; B-Tree index aradığın satırı anında bulur.",
+          visibility: "private",
+        },
+      ],
+      keyTakeaway:
+        "Kod incelemesinde `for` veya `.map()` döngüsünün içinde `await db...` veya `await supabase...` görüyorsan orada bir N+1 saatli bombası vardır.",
+    },
+    visual: {
+      title: "Canlı Performans Ölçer: 10'dan 500 Kullanıcıya Çıkınca Ne Olur?",
+      instruction:
+        "Kullanıcı sayısını 500'e çıkarıp 'N+1 Sorgu' ile 'Tek JOIN + B-Tree Index' arasındaki dramatik farkı gör.",
+      playgroundType: "n-plus-one-meter",
+      ahaNote:
+        "501 sorgu yerine 1 JOIN sorgusu = 200 kat daha hızlı yanıt ve veritabanı faturasında dev tasarruf!",
+    },
+    codeRadar: {
+      title: "Döngü İçindeki Saatli Bombayı 2 Saniyede Yakala",
+      subtitle: "AI'ın kolayca yazdığı ama canlıda siteyi çökerten desen:",
+      fileName: "src/app/api/feed/route.ts",
+      codeLines: [
+        "const users = await db.users.findMany(); // 1 sorgu",
+        "// 🚨 N+1 FELAKETİ: Her kullanıcı için ayrı DB sorgusu!",
+        "for (const u of users) {",
+        "  u.posts = await db.posts.findMany({ where: { userId: u.id } });",
+        "}",
+        "// ✅ DOĞRU: Tek sorguda JOIN / include ile çek:",
+        "const fast = await db.users.findMany({ include: { posts: true } });",
+      ],
+      annotations: [
+        {
+          id: "loop-query",
+          lineNumber: 4,
+          label: "Döngü İçi await db.*",
+          severity: "danger",
+          explanation:
+            "500 kullanıcı varsa veritabanına 500 ayrı ağ gidiş-gelişi yapılır ve bağlantı havuzu (connection pool) tükenir.",
+        },
+        {
+          id: "eager-load",
+          lineNumber: 7,
+          label: "Tek Sorguda JOIN / include",
+          severity: "safe",
+          explanation:
+            "İlişkili kayıtlar tek SQL sorgusunda getirilir; foreign key üzerinde B-Tree index varsa milisaniyeler içinde döner.",
+        },
+      ],
+      aiPromptTip:
+        'AI\'a şu talimatı ver: "Tüm API rotalarında döngü içinde yapılan veritabanı sorgularını (N+1) tespit et, tek JOIN/include sorgusuna dönüştür ve foreign key kolonlarına B-Tree INDEX ekle."',
+    },
+    reflexCheck: {
+      prompt:
+        "Dashboard sayfan 5 test kullanıcısıyla 40ms'de açılıyordu ama 200 gerçek kullanıcı gelince 8 saniyeye çıkıp zaman aşımına uğradı. İlk neyi kontrol edersin?",
+      options: [
+        {
+          id: "opt-n1",
+          label: "Döngü içinde veritabanı sorgusu (N+1) ve eksik foreign key index'lerini.",
+          isCorrect: true,
+          feedback: "Kesinlikle! Küçük veride gizlenen ama ölçeklenince patlayan klasik N+1 + Seq Scan problemidir.",
+        },
+        {
+          id: "opt-font",
+          label: "Sayfadaki butonların kenar yuvarlaklığını azaltırım.",
+          isCorrect: false,
+          feedback: "CSS değişiklikleri veritabanı sorgu darboğazını çözmez.",
+        },
+      ],
+    },
   },
   {
     slug: "race-condition-ve-atomik-kilit",
     code: "L3-02",
     tier: 3,
-    availability: "coming-soon",
+    availability: "active",
     title: "Race Condition: Aynı Milisaniyede Gelen 2 İstek Sistemi Nasıl Kırar?",
     subtitle:
       "Tek kullanımlık kuponu 5 kez kullanan paralel istekler ve veritabanı transaction kilidi (`FOR UPDATE`).",
@@ -778,6 +1262,102 @@ export const LESSONS: LessonModule[] = [
     devTreeCategory: "systems",
     devTreeNodeIds: ["db-indexing-tx", "sd-scalability"],
     linkedCaseSlug: "coupon-race-condition",
+    analogy: {
+      headline: "Race Condition = Aynı Biletin İki Gişeden Aynı Anda Satılması",
+      subtitle:
+        "İki gişe memuru aynı saniyede ekrana bakıp '1 koltuk boş' görürse ikisi de bileti satar! Çözüm: işlem bitene kadar o satırı kilitlemek.",
+      metaphorCards: [
+        {
+          id: "check-then-act",
+          role: "Kilitsiz Kontrol",
+          techName: "SELECT → if → UPDATE",
+          emojiOrTag: "YARIŞ DURUMU",
+          description: "İki paralel istek aynı anda `used = false` okur ve ikisi de kuponu harcar!",
+          visibility: "public",
+        },
+        {
+          id: "atomic-update",
+          role: "Tek Hamlede Kilitle & Güncelle",
+          techName: "UPDATE ... WHERE used = false",
+          emojiOrTag: "ATOMİK ÇÖZÜM",
+          description: "Kontrol ve güncelleme tek bir atomik SQL satırında yapılır; sadece ilk istek satırı günceller, ikinci 0 satır alır.",
+          visibility: "private",
+        },
+        {
+          id: "for-update",
+          role: "Sıraya Sokma Kilidi",
+          techName: "BEGIN; SELECT ... FOR UPDATE; COMMIT;",
+          emojiOrTag: "TRANSACTION",
+          description: "Karmaşık bakiye/stok işlemlerinde satırı kilitleyerek 2. isteği sıraya sokar.",
+          visibility: "private",
+        },
+      ],
+      keyTakeaway:
+        "Para, stok, kupon veya kredi düşerken asla 'önce SELECT ile bak, sonra JavaScript'te if yaz, sonra UPDATE at' yapma — atomik SQL veya Transaction kilidi kullan.",
+    },
+    visual: {
+      title: "Canlı Düello: Aynı Milisaniyede 2 Paralel Kupon İsteği",
+      instruction:
+        "Önce Atomik Kilit kapalıyken 2 paralel istek gönderip çifte kullanımı gör, sonra kilidi açıp 409 Conflict korumasını test et.",
+      playgroundType: "race-condition-duel",
+      ahaNote:
+        "Bakiye düşme, kupon kullanma ve stok azaltma kodlarında atomik SQL kullanmak finansal kayıpları %100 engeller.",
+    },
+    codeRadar: {
+      title: "Check-Then-Act Tuzağını Atomik SQL'e Çevirmek",
+      subtitle: "Finansal/kupon işlemlerinde bu iki desen arasındaki farkı tanı:",
+      fileName: "src/app/api/coupons/redeem/route.ts",
+      codeLines: [
+        "// 🚨 RACE CONDITION: Paralel 2 istek ikisi de used=false okur!",
+        "const c = await db.query('SELECT * FROM coupons WHERE code=$1');",
+        "if (!c.used) { await db.query('UPDATE coupons SET used=true ...'); }",
+        "",
+        "// ✅ ATOMİK GÜVENLİ: Tek hamlede kilitleyip günceller:",
+        "const updated = await db.query(",
+        "  'UPDATE coupons SET used=true WHERE code=$1 AND used=false RETURNING *'",
+        ");",
+      ],
+      annotations: [
+        {
+          id: "race-split",
+          lineNumber: 2,
+          label: "Ayrı SELECT + UPDATE (Tehlikeli)",
+          severity: "danger",
+          explanation:
+            "SELECT ile UPDATE arasındaki birkaç milisaniyede başka bir istek araya girip aynı kuponu ikinci kez kullanabilir.",
+        },
+        {
+          id: "atomic-sql",
+          lineNumber: 7,
+          label: "WHERE used = false ile Atomik UPDATE",
+          severity: "safe",
+          explanation:
+            "PostgreSQL satır kilidi sayesinde aynı anda 100 istek gelse bile sadece 1 tanesi satırı güncelleyebilir; diğer 99'u 0 satır dönüp reddedilir.",
+        },
+      ],
+      aiPromptTip:
+        'AI\'a şu talimatı ver: "Kupon/bakiye/stok işlemlerindeki ayrı SELECT-sonra-UPDATE akışlarını kaldır. Koşullu atomik UPDATE (`WHERE used = false`) veya `SELECT ... FOR UPDATE` transaction kilidi kullan."',
+    },
+    reflexCheck: {
+      prompt:
+        "Tek kullanımlık bir hediye kartı kodu, kullanıcı aynı anda 2 sekmeden tıkladığında 2 kez bakiye ekledi. En doğru mimari çözüm nedir?",
+      options: [
+        {
+          id: "opt-disable-btn",
+          label: "Sadece Frontend'de butonu tıklanınca disable yapmak yeterlidir.",
+          isCorrect: false,
+          feedback:
+            "Saldırgan 2 ayrı sekme veya cURL ile paralel istek atabilir; Frontend butonu kilitlemek sunucuyu korumaz.",
+        },
+        {
+          id: "opt-atomic",
+          label: "Veritabanında koşullu atomik UPDATE (`WHERE used = false`) veya `FOR UPDATE` transaction kilidi kullanmak.",
+          isCorrect: true,
+          feedback:
+            "Mükemmel! Eşzamanlılık güvenliği her zaman veritabanı transaction/atomik işlem seviyesinde garanti edilir.",
+        },
+      ],
+    },
   },
 ];
 
@@ -787,4 +1367,11 @@ export function getLessonBySlug(slug: string): LessonModule | undefined {
 
 export function getActiveLessons(): LessonModule[] {
   return LESSONS.filter((lesson) => lesson.availability === "active");
+}
+
+export function getLessonsForDevTreeNode(nodeId: string): LessonModule[] {
+  return LESSONS.filter(
+    (lesson) =>
+      lesson.availability === "active" && lesson.devTreeNodeIds.includes(nodeId)
+  );
 }
