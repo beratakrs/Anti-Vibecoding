@@ -11,14 +11,17 @@ import {
   Home,
   User,
   LogIn,
+  BookOpen,
 } from "lucide-react";
 import { loadProgress, overwriteLocalProgress } from "@/engine/simulatorEngine";
+import { loadLessonProgress } from "@/engine/lessonProgress";
 import { getRankForXp } from "@/engine/rankEngine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { syncGuestProgressWithCloud } from "@/lib/supabase/syncProgress";
 
 const NAV_LINKS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
+  { href: "/learn", label: "Eğitimler", icon: BookOpen },
   { href: "/cases", label: "Vakalar", icon: Layers },
   { href: "/tree", label: "Mimari Ağaç", icon: GitBranch },
   { href: "/leaderboard", label: "Liderlik", icon: Trophy },
@@ -33,7 +36,8 @@ export function SiteNavbar() {
   useEffect(() => {
     const sync = () => {
       const progress = loadProgress();
-      setXp(progress.totalXp);
+      const lessonProgress = loadLessonProgress();
+      setXp(progress.totalXp + lessonProgress.totalLessonXp);
     };
     sync();
     window.addEventListener("anti-vibecoding:progress-updated", sync);

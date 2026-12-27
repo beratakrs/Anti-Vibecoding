@@ -63,7 +63,7 @@ export function CasesCatalogView() {
               <Filter className="h-3.5 w-3.5" />
               Zorluk:
             </span>
-            {(["Tümü", "Kolay", "Orta", "Zor"] as const).map((diff) => (
+            {(["Tümü", "Başlangıç", "Kolay", "Orta", "Zor"] as const).map((diff) => (
               <button
                 key={diff}
                 type="button"
@@ -184,7 +184,9 @@ export function CasesCatalogView() {
                 <div className="md:col-span-1">
                   <span
                     className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
-                      item.difficulty === "Kolay"
+                      item.difficulty === "Başlangıç"
+                        ? "border-sky-400/35 bg-sky-500/12 text-sky-200"
+                        : item.difficulty === "Kolay"
                         ? "border-emerald-400/30 bg-emerald-500/12 text-emerald-300"
                         : item.difficulty === "Orta"
                         ? "border-amber-400/30 bg-amber-500/12 text-amber-200"

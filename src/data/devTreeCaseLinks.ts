@@ -6,17 +6,17 @@ import type { CaseCatalogItem, CaseSlug } from "@/types/case";
  * Bidirectional bridge between DevTree engineering concepts and Anti-Vibecoding Arena cases.
  */
 export const DEV_TREE_CASE_LINKS: Record<string, CaseSlug[]> = {
-  "web-devtools": ["f12-api-key-leak", "infinite-loading-cors"],
+  "web-devtools": ["broken-button-404", "f12-api-key-leak", "infinite-loading-cors"],
   "sec-env-keys": ["f12-api-key-leak"],
   "sec-rls": ["rls-open-database"],
   "db-relational": ["rls-open-database", "n-plus-one-collapse"],
   "sec-https-cors": ["infinite-loading-cors"],
-  "cs-networks": ["infinite-loading-cors"],
-  "sec-auth": ["idor-invoice-exposure"],
-  "sec-session-jwt": ["idor-invoice-exposure"],
+  "cs-networks": ["broken-button-404", "localhost-in-production", "infinite-loading-cors"],
+  "sec-auth": ["hidden-admin-button", "idor-invoice-exposure"],
+  "sec-session-jwt": ["hidden-admin-button", "idor-invoice-exposure"],
   "db-indexing-tx": ["n-plus-one-collapse", "coupon-race-condition"],
   "sd-scalability": ["n-plus-one-collapse", "coupon-race-condition"],
-  "ai-code-review": ["f12-api-key-leak", "rls-open-database"],
+  "ai-code-review": ["f12-api-key-leak", "rls-open-database", "localhost-in-production"],
 };
 
 export function getLinkedCasesForNode(nodeId: string): CaseCatalogItem[] {

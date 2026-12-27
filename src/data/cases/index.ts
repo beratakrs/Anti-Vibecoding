@@ -1,4 +1,7 @@
 import type { CaseCatalogItem, CaseScenario, CaseSlug, TreeDomainId } from "@/types/case";
+import { CASE_00A_BROKEN_BUTTON_404 } from "./case-00a-broken-button-404";
+import { CASE_00B_HIDDEN_ADMIN_BUTTON } from "./case-00b-hidden-admin-button";
+import { CASE_00C_LOCALHOST_IN_PROD } from "./case-00c-localhost-in-prod";
 import { CASE_01_API_LEAK } from "./case-01-api-leak";
 import { CASE_02_RLS_OPEN_DOOR } from "./case-02-rls-open-door";
 import { CASE_03_INFINITE_LOADING_CORS } from "./case-03-infinite-loading-cors";
@@ -50,6 +53,9 @@ export const ARCHITECTURE_TREE_DOMAINS: TreeDomainMeta[] = [
 ];
 
 const ALL_SCENARIOS: CaseScenario[] = [
+  CASE_00A_BROKEN_BUTTON_404,
+  CASE_00B_HIDDEN_ADMIN_BUTTON,
+  CASE_00C_LOCALHOST_IN_PROD,
   CASE_01_API_LEAK,
   CASE_02_RLS_OPEN_DOOR,
   CASE_03_INFINITE_LOADING_CORS,
@@ -73,6 +79,9 @@ export const CASE_CATALOG: CaseCatalogItem[] = ALL_SCENARIOS.map((s) => ({
 }));
 
 const ACTIVE_SCENARIOS: Record<CaseSlug, CaseScenario> = {
+  "broken-button-404": CASE_00A_BROKEN_BUTTON_404,
+  "hidden-admin-button": CASE_00B_HIDDEN_ADMIN_BUTTON,
+  "localhost-in-production": CASE_00C_LOCALHOST_IN_PROD,
   "f12-api-key-leak": CASE_01_API_LEAK,
   "rls-open-database": CASE_02_RLS_OPEN_DOOR,
   "infinite-loading-cors": CASE_03_INFINITE_LOADING_CORS,

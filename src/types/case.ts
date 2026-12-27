@@ -1,4 +1,7 @@
 export type CaseSlug =
+  | "broken-button-404"
+  | "hidden-admin-button"
+  | "localhost-in-production"
   | "f12-api-key-leak"
   | "infinite-loading-cors"
   | "rls-open-database"
@@ -6,7 +9,7 @@ export type CaseSlug =
   | "n-plus-one-collapse"
   | "coupon-race-condition";
 
-export type CaseDifficulty = "Kolay" | "Orta" | "Zor";
+export type CaseDifficulty = "Başlangıç" | "Kolay" | "Orta" | "Zor";
 
 export type TreeDomainId =
   | "client-network"
