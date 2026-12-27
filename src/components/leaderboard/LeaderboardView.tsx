@@ -5,24 +5,25 @@ import Link from "next/link";
 import { Trophy, Medal, Star, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getRankForXp } from "@/engine/rankEngine";
-import { loadProgress } from "@/engine/simulatorEngine";
+import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
+import { CASE_CATALOG } from "@/data/cases";
 
 interface LeaderboardEntry {
   display_name: string;
   total_xp: number;
   solved_count: number;
   flawless_count: number;
+  lessons_count: number;
 }
 
 export function LeaderboardView() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [rpcMissing, setRpcMissing] = useState(false);
-  const [localXp, setLocalXp] = useState(0);
+  const { totalXp: localXp } = useUnifiedProgress();
+  const totalCases = CASE_CATALOG.length;
 
   useEffect(() => {
-    setLocalXp(loadProgress().totalXp);
-
     const fetchLeaderboard = async () => {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) {
@@ -43,6 +44,7 @@ export function LeaderboardView() {
               total_xp: Number(row.total_xp ?? 0),
               solved_count: Number(row.solved_count ?? 0),
               flawless_count: Number(row.flawless_count ?? 0),
+              lessons_count: Number(row.lessons_count ?? 0),
             }))
           );
         }
@@ -88,9 +90,9 @@ export function LeaderboardView() {
           <p className="text-slate-300">
             Supabase SQL Editor&apos;de{" "}
             <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
-              supabase/migrations/002_public_leaderboard.sql
+              supabase/migrations/003_unified_progress.sql
             </code>{" "}
-            dosyasını çalıştırdığında canlı topluluk sıralaması burada otomatik görünür (e-posta
+            dosyasını çalıştırdığında canlı topluluk sıralaması ve eğitim senkronizasyonu burada otomatik görünür (e-posta
             adresleri gizli kalır).
           </p>
         </div>
@@ -178,7 +180,7 @@ export function LeaderboardView() {
                   </div>
 
                   <div className="col-span-2 sm:col-span-1 text-center font-mono text-slate-300">
-                    {entry.solved_count}/6
+                    {entry.solved_count}/{totalCases}
                   </div>
 
                   <div className="col-span-3 sm:col-span-2 text-right font-mono font-semibold text-amber-200">

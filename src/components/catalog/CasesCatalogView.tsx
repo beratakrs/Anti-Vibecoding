@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -9,28 +9,23 @@ import {
   Trophy,
   Clock,
   Filter,
+  Search,
+  X,
 } from "lucide-react";
 import { ARCHITECTURE_TREE_DOMAINS, CASE_CATALOG } from "@/data/cases";
-import { loadProgress } from "@/engine/simulatorEngine";
+import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
 import { getRankForXp } from "@/engine/rankEngine";
-import type { CaseDifficulty, ProgressState, TreeDomainId } from "@/types/case";
+import type { CaseDifficulty, TreeDomainId } from "@/types/case";
 
 export function CasesCatalogView() {
   const [difficultyFilter, setDifficultyFilter] = useState<CaseDifficulty | "Tümü">("Tümü");
   const [domainFilter, setDomainFilter] = useState<TreeDomainId | "Tümü">("Tümü");
-  const [progress, setProgress] = useState<ProgressState>({
-    completedSlugs: [],
-    flawlessSlugs: [],
-    totalXp: 0,
-    attempts: [],
-  });
+  const [searchQuery, setSearchQuery] = useState("");
+  const { cases: progress, totalXp } = useUnifiedProgress();
 
-  useEffect(() => {
-    setProgress(loadProgress());
-  }, []);
+  const rank = getRankForXp(totalXp);
 
-  const rank = getRankForXp(progress.totalXp);
-
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase("tr-TR");
   const filteredCases = CASE_CATALOG.filter((item) => {
     if (difficultyFilter !== "Tümü" && item.difficulty !== difficultyFilter) {
       return false;
@@ -38,7 +33,13 @@ export function CasesCatalogView() {
     if (domainFilter !== "Tümü" && item.treeDomainId !== domainFilter) {
       return false;
     }
-    return true;
+    if (!normalizedQuery) return true;
+    return (
+      item.title.toLocaleLowerCase("tr-TR").includes(normalizedQuery) ||
+      item.tagline.toLocaleLowerCase("tr-TR").includes(normalizedQuery) ||
+      item.code.toLocaleLowerCase("tr-TR").includes(normalizedQuery) ||
+      item.category.toLocaleLowerCase("tr-TR").includes(normalizedQuery)
+    );
   });
 
   const activeCount = CASE_CATALOG.filter((c) => c.availability === "active").length;
@@ -58,41 +59,65 @@ export function CasesCatalogView() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mr-1">
-              <Filter className="h-3.5 w-3.5" />
-              Zorluk:
-            </span>
-            {(["Tümü", "Başlangıç", "Kolay", "Orta", "Zor"] as const).map((diff) => (
-              <button
-                key={diff}
-                type="button"
-                onClick={() => setDifficultyFilter(diff)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  difficultyFilter === diff
-                    ? "border-sky-400/45 bg-sky-500/15 text-sky-200"
-                    : "border-slate-500/20 bg-[#0D1527] text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {diff}
-              </button>
-            ))}
+          <div className="space-y-3">
+            {/* Search Input */}
+            <div className="relative max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Vaka, kod veya kategori ara (RLS, 404, Webhook, IDOR)..."
+                className="w-full rounded-xl border border-slate-400/20 bg-[#090F1E] pl-9 pr-9 py-2 text-xs text-slate-100 placeholder:text-slate-500 outline-none focus:border-sky-400/55"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Aramayı temizle"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
 
-            <span className="mx-2 h-4 w-px bg-slate-600/30 hidden sm:inline-block" />
-
-            <select
-              value={domainFilter}
-              onChange={(e) => setDomainFilter(e.target.value as TreeDomainId | "Tümü")}
-              aria-label="Mimari katman filtresi"
-              className="rounded-lg border border-slate-500/25 bg-[#0D1527] px-2.5 py-1 text-xs text-slate-200 outline-none focus:border-sky-400/50"
-            >
-              <option value="Tümü">Tüm Mimari Katmanlar</option>
-              {ARCHITECTURE_TREE_DOMAINS.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.title}
-                </option>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mr-1">
+                <Filter className="h-3.5 w-3.5" />
+                Zorluk:
+              </span>
+              {(["Tümü", "Başlangıç", "Kolay", "Orta", "Zor"] as const).map((diff) => (
+                <button
+                  key={diff}
+                  type="button"
+                  onClick={() => setDifficultyFilter(diff)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    difficultyFilter === diff
+                      ? "border-sky-400/45 bg-sky-500/15 text-sky-200"
+                      : "border-slate-500/20 bg-[#0D1527] text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  {diff}
+                </button>
               ))}
-            </select>
+
+              <span className="mx-2 h-4 w-px bg-slate-600/30 hidden sm:inline-block" />
+
+              <select
+                value={domainFilter}
+                onChange={(e) => setDomainFilter(e.target.value as TreeDomainId | "Tümü")}
+                aria-label="Mimari katman filtresi"
+                className="rounded-lg border border-slate-500/25 bg-[#0D1527] px-2.5 py-1 text-xs text-slate-200 outline-none focus:border-sky-400/50"
+              >
+                <option value="Tümü">Tüm Mimari Katmanlar</option>
+                {ARCHITECTURE_TREE_DOMAINS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.title}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -104,7 +129,7 @@ export function CasesCatalogView() {
             </span>
             <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-amber-200">
               <Trophy className="h-3.5 w-3.5 text-amber-300" />
-              {progress.totalXp} XP
+              {totalXp} XP
             </span>
           </div>
 
@@ -129,7 +154,7 @@ export function CasesCatalogView() {
             {rank.next && (
               <div className="flex justify-between text-[10px] text-slate-400 font-mono">
                 <span>Sonraki: {rank.next.title}</span>
-                <span>{rank.next.minXp - progress.totalXp} XP kaldı</span>
+                <span>{Math.max(0, rank.next.minXp - totalXp)} XP kaldı</span>
               </div>
             )}
           </div>

@@ -9,65 +9,46 @@ import {
   Layers,
   GitBranch,
   Home,
-  User,
   LogIn,
   BookOpen,
 } from "lucide-react";
-import { loadProgress, overwriteLocalProgress } from "@/engine/simulatorEngine";
-import { loadLessonProgress } from "@/engine/lessonProgress";
 import { getRankForXp } from "@/engine/rankEngine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { syncGuestProgressWithCloud } from "@/lib/supabase/syncProgress";
+import { syncAllProgressOnLogin } from "@/lib/supabase/syncAll";
+import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
 
+/** Profile is reached via the rank/XP pill & account badge on the right. */
 const NAV_LINKS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/learn", label: "Eğitimler", icon: BookOpen },
   { href: "/cases", label: "Vakalar", icon: Layers },
   { href: "/tree", label: "Mimari Ağaç", icon: GitBranch },
   { href: "/leaderboard", label: "Liderlik", icon: Trophy },
-  { href: "/profile", label: "Profil", icon: User },
 ] as const;
 
 export function SiteNavbar() {
   const pathname = usePathname();
-  const [xp, setXp] = useState(0);
+  const { totalXp: xp } = useUnifiedProgress();
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
-    const sync = () => {
-      const progress = loadProgress();
-      const lessonProgress = loadLessonProgress();
-      setXp(progress.totalXp + lessonProgress.totalLessonXp);
-    };
-    sync();
-    window.addEventListener("anti-vibecoding:progress-updated", sync);
-    window.addEventListener("storage", sync);
-
     const supabase = getSupabaseBrowserClient();
-    let unsubscribe: (() => void) | undefined;
+    if (!supabase) return;
 
-    if (supabase) {
-      void supabase.auth.getUser().then(async ({ data: { user } }) => {
-        setUserEmail(user?.email ?? null);
-        if (user) {
-          const merged = await syncGuestProgressWithCloud(loadProgress());
-          if (merged) overwriteLocalProgress(merged);
-        }
-      });
+    void supabase.auth.getUser().then(async ({ data: { user } }) => {
+      setUserEmail(user?.email ?? null);
+      if (user) {
+        await syncAllProgressOnLogin();
+      }
+    });
 
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
-        setUserEmail(session?.user?.email ?? null);
-      });
-      unsubscribe = () => subscription.unsubscribe();
-    }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email ?? null);
+    });
 
-    return () => {
-      window.removeEventListener("anti-vibecoding:progress-updated", sync);
-      window.removeEventListener("storage", sync);
-      unsubscribe?.();
-    };
+    return () => subscription.unsubscribe();
   }, []);
 
   const rank = getRankForXp(xp);
@@ -116,9 +97,9 @@ export function SiteNavbar() {
           </nav>
         </div>
 
-        {/* Live Rank, XP Pill & Auth Button */}
+        {/* Live Rank, XP Pill & Auth Button (all lead to /profile) */}
         <div className="flex items-center gap-2">
-          <Link href="/profile" className="flex items-center gap-2 group">
+          <Link href="/profile" title="Mimar Karnem" className="flex items-center gap-2 group">
             <div
               className={`hidden md:flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-opacity group-hover:opacity-90 ${rank.current.badgeColor}`}
             >

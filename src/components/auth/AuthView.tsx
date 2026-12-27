@@ -18,8 +18,7 @@ import {
   getSupabaseBrowserClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
-import { syncGuestProgressWithCloud } from "@/lib/supabase/syncProgress";
-import { loadProgress, overwriteLocalProgress } from "@/engine/simulatorEngine";
+import { syncAllProgressOnLogin } from "@/lib/supabase/syncAll";
 
 export function AuthView() {
   const router = useRouter();
@@ -51,8 +50,7 @@ export function AuthView() {
           setErrorMsg(error.message);
           return;
         }
-        const merged = await syncGuestProgressWithCloud(loadProgress());
-        if (merged) overwriteLocalProgress(merged);
+        await syncAllProgressOnLogin();
         router.push("/profile");
         router.refresh();
       } else {
@@ -68,8 +66,7 @@ export function AuthView() {
           return;
         }
         if (data.session) {
-          const merged = await syncGuestProgressWithCloud(loadProgress());
-          if (merged) overwriteLocalProgress(merged);
+          await syncAllProgressOnLogin();
           router.push("/profile");
           router.refresh();
         } else {

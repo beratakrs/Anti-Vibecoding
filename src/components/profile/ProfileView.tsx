@@ -17,16 +17,18 @@ import {
   LogIn,
 } from "lucide-react";
 import { ARCHITECTURE_TREE_DOMAINS, CASE_CATALOG } from "@/data/cases";
+import { getActiveLessons } from "@/data/lessons";
 import {
   BADGE_DEFINITIONS,
   RANK_TIERS,
   getRankForXp,
   getUnlockedBadges,
 } from "@/engine/rankEngine";
-import { loadProgress, resetProgress } from "@/engine/simulatorEngine";
+import { resetProgress } from "@/engine/simulatorEngine";
+import { resetLessonProgress } from "@/engine/lessonProgress";
+import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ShareableArchitectCard } from "@/components/profile/ShareableArchitectCard";
-import type { ProgressState } from "@/types/case";
 
 const BADGE_ACCENT_STYLES = {
   sky: "border-sky-400/45 bg-sky-500/12 text-sky-200",
@@ -37,28 +39,17 @@ const BADGE_ACCENT_STYLES = {
 } as const;
 
 export function ProfileView() {
-  const [progress, setProgress] = useState<ProgressState>({
-    completedSlugs: [],
-    flawlessSlugs: [],
-    totalXp: 0,
-    attempts: [],
-  });
+  const { cases: progress, lessons: lessonProgress, totalXp } = useUnifiedProgress();
   const [confirmReset, setConfirmReset] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
-    const sync = () => setProgress(loadProgress());
-    sync();
-    window.addEventListener("anti-vibecoding:progress-updated", sync);
-
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       void supabase.auth.getUser().then(({ data: { user } }) => {
         setUserEmail(user?.email ?? null);
       });
     }
-
-    return () => window.removeEventListener("anti-vibecoding:progress-updated", sync);
   }, []);
 
   const handleSignOut = async () => {
@@ -68,10 +59,12 @@ export function ProfileView() {
     setUserEmail(null);
   };
 
-  const rank = getRankForXp(progress.totalXp);
+  const rank = getRankForXp(totalXp);
   const unlockedBadges = getUnlockedBadges(progress);
   const totalCases = CASE_CATALOG.length;
+  const totalLessons = getActiveLessons().length;
   const solvedCount = progress.completedSlugs.length;
+  const completedLessonsCount = lessonProgress.completedSlugs.length;
   const flawlessCount = progress.flawlessSlugs.length;
 
   const nextRecommendedCase =
@@ -85,7 +78,8 @@ export function ProfileView() {
       setTimeout(() => setConfirmReset(false), 4000);
       return;
     }
-    setProgress(resetProgress());
+    resetProgress();
+    resetLessonProgress();
     setConfirmReset(false);
   };
 
@@ -118,11 +112,11 @@ export function ProfileView() {
             <div className="flex flex-col items-end">
               <div className="flex items-center gap-1.5 font-mono text-2xl font-bold text-amber-200">
                 <Trophy className="h-5 w-5 text-amber-300" />
-                {progress.totalXp} XP
+                {totalXp} XP
               </div>
               {rank.next ? (
                 <span className="text-[11px] text-slate-400">
-                  {rank.next.title} için {rank.next.minXp - progress.totalXp} XP kaldı
+                  {rank.next.title} için {Math.max(0, rank.next.minXp - totalXp)} XP kaldı
                 </span>
               ) : (
                 <span className="text-[11px] text-emerald-300">
@@ -150,7 +144,7 @@ export function ProfileView() {
           </div>
 
           {/* Quick Stats Row */}
-          <div className="grid grid-cols-3 gap-3 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div className="rounded-xl border border-slate-400/12 bg-[#0B1120]/70 p-3">
               <div className="text-[11px] text-slate-400">Çözülen Vaka</div>
               <div className="mt-1 font-mono text-lg font-semibold text-slate-100">
@@ -158,14 +152,20 @@ export function ProfileView() {
               </div>
             </div>
             <div className="rounded-xl border border-slate-400/12 bg-[#0B1120]/70 p-3">
-              <div className="text-[11px] text-slate-400">Sıfır Hata (Flawless)</div>
+              <div className="text-[11px] text-slate-400">Tamamlanan Ders</div>
+              <div className="mt-1 font-mono text-lg font-semibold text-emerald-300">
+                {completedLessonsCount} / {totalLessons}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-400/12 bg-[#0B1120]/70 p-3">
+              <div className="text-[11px] text-slate-400">Sıfır Hata</div>
               <div className="mt-1 flex items-center gap-1.5 font-mono text-lg font-semibold text-amber-200">
                 <Star className="h-4 w-4 text-amber-300" />
                 {flawlessCount}
               </div>
             </div>
             <div className="rounded-xl border border-slate-400/12 bg-[#0B1120]/70 p-3">
-              <div className="text-[11px] text-slate-400">Kazanılan Rozet</div>
+              <div className="text-[11px] text-slate-400">Rozet</div>
               <div className="mt-1 font-mono text-lg font-semibold text-sky-300">
                 {unlockedBadges.length} / {BADGE_DEFINITIONS.length}
               </div>
@@ -256,7 +256,7 @@ export function ProfileView() {
       <ShareableArchitectCard
         displayName={userEmail ? userEmail.split("@")[0] : "Misafir Mimar"}
         rank={rank.current}
-        totalXp={progress.totalXp}
+        totalXp={totalXp}
         solvedCount={solvedCount}
         totalCases={totalCases}
         flawlessCount={flawlessCount}
@@ -371,7 +371,7 @@ export function ProfileView() {
           </h2>
           <div className="space-y-2">
             {RANK_TIERS.map((tier) => {
-              const reached = progress.totalXp >= tier.minXp;
+              const reached = totalXp >= tier.minXp;
               const isCurrent = tier.level === rank.current.level;
               return (
                 <div

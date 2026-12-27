@@ -9,6 +9,7 @@ import type {
   SimulatorStage,
 } from "@/types/case";
 import { calculateFlawlessBonus, getRankForXp } from "./rankEngine";
+import { loadLessonProgress } from "./lessonProgress";
 import { recordAttemptToCloud } from "@/lib/supabase/syncProgress";
 
 export interface SimulatorState {
@@ -129,7 +130,9 @@ export function markCaseCompleted(
   rankedUpTo: RankTier | null;
 } {
   const current = loadProgress();
-  const prevRank = getRankForXp(current.totalXp).current;
+  // Rank is based on the UNIFIED score (Arena XP + Lesson XP)
+  const lessonXp = loadLessonProgress().totalLessonXp;
+  const prevRank = getRankForXp(current.totalXp + lessonXp).current;
 
   const alreadyDone = current.completedSlugs.includes(slug);
   const alreadyFlawless = current.flawlessSlugs.includes(slug);
@@ -144,7 +147,7 @@ export function markCaseCompleted(
   }
 
   const nextTotalXp = current.totalXp + xpEarned;
-  const nextRank = getRankForXp(nextTotalXp).current;
+  const nextRank = getRankForXp(nextTotalXp + lessonXp).current;
   const rankedUpTo = nextRank.level > prevRank.level ? nextRank : null;
 
   const next: ProgressState = {
@@ -173,7 +176,7 @@ export function markCaseCompleted(
     } catch {
       // Ignore storage quota errors
     }
-    void recordAttemptToCloud(slug, xpEarned, flawless, nextTotalXp);
+    void recordAttemptToCloud(slug, xpEarned, flawless);
   }
 
   return { progress: next, xpEarned, bonusXp, rankedUpTo };
