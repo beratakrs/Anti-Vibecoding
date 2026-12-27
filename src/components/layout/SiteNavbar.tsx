@@ -12,6 +12,7 @@ import {
   LogIn,
   BookOpen,
   Wrench,
+  Flame,
 } from "lucide-react";
 import { getRankForXp } from "@/engine/rankEngine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -30,7 +31,7 @@ const NAV_LINKS = [
 
 export function SiteNavbar() {
   const pathname = usePathname();
-  const { totalXp: xp } = useUnifiedProgress();
+  const { totalXp: xp, daily } = useUnifiedProgress();
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
@@ -99,8 +100,18 @@ export function SiteNavbar() {
           </nav>
         </div>
 
-        {/* Live Rank, XP Pill & Auth Button (all lead to /profile) */}
+        {/* Live Streak, Rank, XP Pill & Auth Button (all lead to /profile) */}
         <div className="flex items-center gap-2">
+          {daily.currentStreak > 0 && (
+            <Link
+              href="/#daily-audit"
+              title={`${daily.currentStreak} günlük kesintisiz seri!`}
+              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-orange-400/35 bg-orange-500/12 px-2 py-1 font-mono text-[11px] font-bold text-orange-200 hover:border-orange-400/60 transition-colors"
+            >
+              <Flame className="h-3.5 w-3.5 text-orange-400" />
+              <span>{daily.currentStreak}</span>
+            </Link>
+          )}
           <Link href="/profile" title="Mimar Karnem" className="flex items-center gap-2 group">
             <div
               className={`hidden md:flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-opacity group-hover:opacity-90 ${rank.current.badgeColor}`}

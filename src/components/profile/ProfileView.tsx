@@ -26,6 +26,7 @@ import {
 } from "@/engine/rankEngine";
 import { resetProgress } from "@/engine/simulatorEngine";
 import { resetLessonProgress } from "@/engine/lessonProgress";
+import { resetDailyStreak } from "@/engine/dailyStreak";
 import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ShareableArchitectCard } from "@/components/profile/ShareableArchitectCard";
@@ -80,6 +81,7 @@ export function ProfileView() {
     }
     resetProgress();
     resetLessonProgress();
+    resetDailyStreak();
     setConfirmReset(false);
   };
 

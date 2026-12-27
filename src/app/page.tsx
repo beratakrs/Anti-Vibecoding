@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SiteNavbar } from "@/components/layout/SiteNavbar";
 import { StartPathRecommender } from "@/components/home/StartPathRecommender";
+import { DailyAuditCard } from "@/components/daily/DailyAuditCard";
 import { CASE_CATALOG } from "@/data/cases";
 import { RANK_TIERS } from "@/engine/rankEngine";
 
@@ -100,6 +101,9 @@ export default function HomePage() {
 
         {/* Smart Start Path Recommender */}
         <StartPathRecommender />
+
+        {/* Daily 60-Second Code Radar */}
+        <DailyAuditCard />
 
         {/* 4-Step Arena Methodology */}
         <section className="space-y-4">
