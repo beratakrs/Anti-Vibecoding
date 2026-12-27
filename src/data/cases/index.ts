@@ -99,3 +99,7 @@ const ACTIVE_SCENARIOS: Record<CaseSlug, CaseScenario> = {
 export function getCaseScenario(slug: string): CaseScenario | null {
   return ACTIVE_SCENARIOS[slug as CaseSlug] ?? null;
 }
+
+export function getAllCaseScenarios(): CaseScenario[] {
+  return ALL_SCENARIOS;
+}

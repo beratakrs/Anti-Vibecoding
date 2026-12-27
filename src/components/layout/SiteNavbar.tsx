@@ -11,6 +11,7 @@ import {
   Home,
   LogIn,
   BookOpen,
+  Wrench,
 } from "lucide-react";
 import { getRankForXp } from "@/engine/rankEngine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -22,6 +23,7 @@ const NAV_LINKS = [
   { href: "/", label: "Ana Sayfa", icon: Home },
   { href: "/learn", label: "Eğitimler", icon: BookOpen },
   { href: "/cases", label: "Vakalar", icon: Layers },
+  { href: "/toolkit", label: "Araçlar", icon: Wrench },
   { href: "/tree", label: "Mimari Ağaç", icon: GitBranch },
   { href: "/leaderboard", label: "Liderlik", icon: Trophy },
 ] as const;
