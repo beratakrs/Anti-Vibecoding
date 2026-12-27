@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   GitBranch,
   Layers,
   ShieldAlert,
@@ -10,6 +11,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { SiteNavbar } from "@/components/layout/SiteNavbar";
+import { StartPathRecommender } from "@/components/home/StartPathRecommender";
 import { CASE_CATALOG } from "@/data/cases";
 import { RANK_TIERS } from "@/engine/rankEngine";
 
@@ -72,18 +74,19 @@ export default function HomePage() {
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
-              href="/cases/f12-api-key-leak"
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-sky-300 transition-all shadow-[0_0_28px_rgba(56,189,248,0.28)]"
+              href="/learn"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-emerald-300 transition-all shadow-[0_0_28px_rgba(52,211,153,0.24)]"
             >
-              İlk Vakanı Çöz (INC-01)
+              <BookOpen className="h-4 w-4" />
+              Görsel Eğitimlere Başla (Sıfır Kod)
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/cases"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-400/20 bg-[#121C32] px-5 py-3 text-xs sm:text-sm font-semibold text-slate-200 hover:border-sky-400/40 hover:bg-[#17233E] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/15 px-5 py-3 text-xs sm:text-sm font-semibold text-sky-100 hover:bg-sky-500/25 transition-colors"
             >
               <Layers className="h-4 w-4 text-sky-300" />
-              Tüm Vakaları Gör
+              Vaka Arenası ({CASE_CATALOG.length})
             </Link>
             <Link
               href="/tree"
@@ -94,6 +97,9 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
+
+        {/* Smart Start Path Recommender */}
+        <StartPathRecommender />
 
         {/* 4-Step Arena Methodology */}
         <section className="space-y-4">

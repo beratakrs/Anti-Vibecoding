@@ -8,6 +8,8 @@ import { CASE_03_INFINITE_LOADING_CORS } from "./case-03-infinite-loading-cors";
 import { CASE_04_IDOR_INVOICE } from "./case-04-idor-invoice";
 import { CASE_05_N_PLUS_ONE_COLLAPSE } from "./case-05-n-plus-one";
 import { CASE_06_COUPON_RACE } from "./case-06-coupon-race";
+import { CASE_07_WEBHOOK_FAKE_PAYMENT } from "./case-07-webhook-fake-payment";
+import { CASE_08_AI_PROMPT_INJECTION } from "./case-08-ai-prompt-injection";
 
 export interface TreeDomainMeta {
   id: TreeDomainId;
@@ -62,6 +64,8 @@ const ALL_SCENARIOS: CaseScenario[] = [
   CASE_04_IDOR_INVOICE,
   CASE_05_N_PLUS_ONE_COLLAPSE,
   CASE_06_COUPON_RACE,
+  CASE_07_WEBHOOK_FAKE_PAYMENT,
+  CASE_08_AI_PROMPT_INJECTION,
 ];
 
 export const CASE_CATALOG: CaseCatalogItem[] = ALL_SCENARIOS.map((s) => ({
@@ -88,6 +92,8 @@ const ACTIVE_SCENARIOS: Record<CaseSlug, CaseScenario> = {
   "idor-invoice-exposure": CASE_04_IDOR_INVOICE,
   "n-plus-one-collapse": CASE_05_N_PLUS_ONE_COLLAPSE,
   "coupon-race-condition": CASE_06_COUPON_RACE,
+  "webhook-fake-payment": CASE_07_WEBHOOK_FAKE_PAYMENT,
+  "ai-prompt-injection-tool": CASE_08_AI_PROMPT_INJECTION,
 };
 
 export function getCaseScenario(slug: string): CaseScenario | null {

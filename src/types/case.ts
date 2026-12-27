@@ -7,7 +7,9 @@ export type CaseSlug =
   | "rls-open-database"
   | "idor-invoice-exposure"
   | "n-plus-one-collapse"
-  | "coupon-race-condition";
+  | "coupon-race-condition"
+  | "webhook-fake-payment"
+  | "ai-prompt-injection-tool";
 
 export type CaseDifficulty = "Başlangıç" | "Kolay" | "Orta" | "Zor";
 

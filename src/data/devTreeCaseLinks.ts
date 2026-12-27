@@ -9,15 +9,20 @@ import type { CaseCatalogItem, CaseSlug } from "@/types/case";
 export const DEV_TREE_CASE_LINKS: Record<string, CaseSlug[]> = {
   "web-devtools": ["broken-button-404", "f12-api-key-leak", "infinite-loading-cors"],
   "sec-env-keys": ["f12-api-key-leak"],
-  "sec-rls": ["rls-open-database"],
+  "sec-rls": ["rls-open-database", "ai-prompt-injection-tool"],
   "db-relational": ["rls-open-database", "n-plus-one-collapse"],
   "sec-https-cors": ["infinite-loading-cors"],
   "cs-networks": ["broken-button-404", "localhost-in-production", "infinite-loading-cors"],
-  "sec-auth": ["hidden-admin-button", "idor-invoice-exposure"],
+  "sec-auth": ["hidden-admin-button", "idor-invoice-exposure", "webhook-fake-payment"],
   "sec-session-jwt": ["hidden-admin-button", "idor-invoice-exposure"],
   "db-indexing-tx": ["n-plus-one-collapse", "coupon-race-condition"],
   "sd-scalability": ["n-plus-one-collapse", "coupon-race-condition"],
-  "ai-code-review": ["f12-api-key-leak", "rls-open-database", "localhost-in-production"],
+  "ai-code-review": [
+    "f12-api-key-leak",
+    "rls-open-database",
+    "localhost-in-production",
+    "ai-prompt-injection-tool",
+  ],
 };
 
 export function getLinkedCasesForNode(nodeId: string): CaseCatalogItem[] {
