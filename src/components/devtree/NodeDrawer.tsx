@@ -23,7 +23,7 @@ import {
   type DevTreeStatus,
 } from "@/data/devTreeData";
 import { getLinkedCasesForNode } from "@/data/devTreeCaseLinks";
-import { getLessonsForDevTreeNode, LESSON_TIERS } from "@/data/lessons";
+import { getLessonsForDevTreeNode, LESSON_DEPTHS } from "@/data/lessons";
 import type { CaseSlug } from "@/types/case";
 import { NodeIcon } from "@/components/devtree/NodeIcon";
 
@@ -231,7 +231,7 @@ function NodeDrawerComponent({
                 <div className="space-y-2">
                   {linkedLessons.map((lesson) => {
                     const isDone = completedLessonSlugs.includes(lesson.slug);
-                    const tierMeta = LESSON_TIERS[lesson.tier];
+                    const depthMeta = LESSON_DEPTHS[lesson.depth];
                     return (
                       <Link
                         key={lesson.slug}
@@ -244,7 +244,7 @@ function NodeDrawerComponent({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-[10px] font-semibold text-emerald-300">
-                            {tierMeta.code} · {lesson.code} · ~{lesson.durationMinutes} dk
+                            {depthMeta.label} · {lesson.code} · ~{lesson.durationMinutes} dk
                           </span>
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono text-[10px] font-semibold text-amber-200">

@@ -19,7 +19,11 @@ import {
   Trophy,
 } from "lucide-react";
 import type { LessonModule } from "@/types/lesson";
-import { LESSON_TIERS, getActiveLessons } from "@/data/lessons";
+import {
+  LESSON_DEPTHS,
+  LESSON_TRACK_MAP,
+  getActiveLessons,
+} from "@/data/lessons";
 import { markLessonCompleted } from "@/engine/lessonProgress";
 import { InteractiveVisualWidget } from "./InteractiveVisualWidget";
 
@@ -43,7 +47,8 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [completed, setCompleted] = useState(false);
   const [earnedXp, setEarnedXp] = useState(0);
 
-  const tierMeta = LESSON_TIERS[lesson.tier];
+  const depthMeta = LESSON_DEPTHS[lesson.depth];
+  const trackMeta = LESSON_TRACK_MAP[lesson.track];
   const activeLessons = getActiveLessons();
   const currentIdx = activeLessons.findIndex((l) => l.slug === lesson.slug);
   const nextLesson =
@@ -99,11 +104,16 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
           <ArrowLeft className="h-3.5 w-3.5" />
           Tüm Eğitimler
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${tierMeta.badgeClass}`}
+            className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${trackMeta.badgeClass}`}
           >
-            {tierMeta.code} • {lesson.code}
+            {trackMeta.shortTitle} · {lesson.code}
+          </span>
+          <span
+            className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${depthMeta.badgeClass}`}
+          >
+            {depthMeta.label}
           </span>
           <span className="rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
             +{lesson.xpReward} XP

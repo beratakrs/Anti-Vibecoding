@@ -1,51 +1,173 @@
-import type { LessonModule, LessonTier, LessonTierMeta } from "@/types/lesson";
+import type {
+  LearningPath,
+  LessonDepth,
+  LessonDepthMeta,
+  LessonModule,
+  LessonTrackId,
+  LessonTrackMeta,
+} from "@/types/lesson";
 
-export const LESSON_TIERS: Record<LessonTier, LessonTierMeta> = {
-  0: {
-    tier: 0,
-    code: "SEVİYE 0",
-    label: "Sıfır Kod, Tam Zihinsel Model",
-    audience: "Hiç kod bilmeyen & ilk kez AI ile ürün yapanlar",
+export const LESSON_DEPTH_ORDER: LessonDepth[] = [
+  "kesif",
+  "temel",
+  "uygulama",
+  "derinlik",
+];
+
+export const LESSON_DEPTHS: Record<LessonDepth, LessonDepthMeta> = {
+  kesif: {
+    depth: "kesif",
+    label: "Keşif",
+    shortTag: "KEŞİF · SIFIR KOD",
     description:
-      "Tek satır kod yazmadan internetin, tarayıcının, sunucunun, API'lerin ve gizli anahtarların arka planda nasıl çalıştığını görsel olarak kavra.",
-    accentText: "text-emerald-300",
+      "Kod yazmadan sistemlerin arka planda nasıl çalıştığını görsel zihinsel modellerle kavra.",
     badgeClass: "border-emerald-400/35 bg-emerald-500/12 text-emerald-200",
-    borderClass: "border-emerald-400/25",
   },
-  1: {
-    tier: 1,
-    code: "SEVİYE 1",
-    label: "Temel Sistem Denetçisi",
-    audience: "AI çıktısını çalıştıran ama hata çıkınca tıkananlar",
+  temel: {
+    depth: "temel",
+    label: "Temel",
+    shortTag: "TEMEL · HATA AVI",
     description:
-      "HTTP durum kodlarını, veritabanı tablolarını, kimlik doğrulama ile yetki farkını ve canlıya alma (deploy) akışını oku.",
-    accentText: "text-sky-300",
+      "HTTP durum kodlarını, F12 loglarını ve canlıya alma akışını okuyarak sorunları teşhis et.",
     badgeClass: "border-sky-400/35 bg-sky-500/12 text-sky-200",
-    borderClass: "border-sky-400/25",
   },
-  2: {
-    tier: 2,
-    code: "SEVİYE 2",
-    label: "Güvenlik & Mimari Uzmanı",
-    audience: "MVP yayınlayan & gerçek kullanıcı alan geliştiriciler",
+  uygulama: {
+    depth: "uygulama",
+    label: "Uygulama",
+    shortTag: "UYGULAMA · GÜVENLİK",
     description:
-      "RLS kuralları, CORS duvarı, IDOR sızıntıları, JWT/Session yönetimi ve Client-Server sınır güvenliğini denetle.",
-    accentText: "text-amber-300",
+      "Gerçek kullanıcı alan sistemlerde RLS, IDOR, CORS ve yetkilendirme sınırlarını kilitle.",
     badgeClass: "border-amber-400/35 bg-amber-500/12 text-amber-200",
-    borderClass: "border-amber-400/25",
   },
-  3: {
-    tier: 3,
-    code: "SEVİYE 3",
-    label: "Kıdemli Mimar",
-    audience: "Profesyonel mühendisler & ölçekleyen ekipler",
+  derinlik: {
+    depth: "derinlik",
+    label: "Derinlik",
+    shortTag: "DERİNLİK · ÖLÇEK",
     description:
-      "N+1 sorgu fırtınaları, veritabanı indexleri, Race Condition kilitleri, Webhook güvenliği ve ölçeklenebilir sistem tasarımı.",
-    accentText: "text-rose-300",
+      "Yüksek trafikte ortaya çıkan N+1 sorgu fırtınaları, indexleme ve eşzamanlılık krizlerini çöz.",
     badgeClass: "border-rose-400/35 bg-rose-500/12 text-rose-200",
-    borderClass: "border-rose-400/25",
   },
 };
+
+export const LESSON_TRACKS: LessonTrackMeta[] = [
+  {
+    id: "web",
+    title: "Web & Tarayıcı",
+    shortTitle: "Web & Tarayıcı",
+    description:
+      "Tarayıcı ile sunucu arasındaki sınır, F12 DevTools röntgeni ve istemci güvenliği.",
+    accentHex: "#38BDF8",
+    badgeClass: "border-sky-400/35 bg-sky-500/12 text-sky-200",
+  },
+  {
+    id: "network-api",
+    title: "Ağlar, HTTP & API",
+    shortTitle: "Ağ & API",
+    description:
+      "İstek-yanıt döngüsü, JSON paketleri, HTTP durum kodları ve async hata yönetimi.",
+    accentHex: "#818CF8",
+    badgeClass: "border-indigo-400/35 bg-indigo-500/12 text-indigo-200",
+  },
+  {
+    id: "security",
+    title: "Güvenlik & Yetkilendirme",
+    shortTitle: "Güvenlik",
+    description:
+      "Gizli anahtar kasaları (.env), RLS satır bekçileri, CORS duvarı ve IDOR koruması.",
+    accentHex: "#F87171",
+    badgeClass: "border-rose-400/35 bg-rose-500/12 text-rose-200",
+  },
+  {
+    id: "database",
+    title: "Veritabanı & SQL",
+    shortTitle: "Veritabanı",
+    description:
+      "Kimlik vs satır yetkisi, ilişkisel tablo mantığı ve veri izolasyonu temelleri.",
+    accentHex: "#34D399",
+    badgeClass: "border-emerald-400/35 bg-emerald-500/12 text-emerald-200",
+  },
+  {
+    id: "systems",
+    title: "Sistemler & Ölçekleme",
+    shortTitle: "Sistemler",
+    description:
+      "N+1 sorgu fırtınaları, B-Tree indexleme, Race Condition ve atomik transaction kilitleri.",
+    accentHex: "#2DD4BF",
+    badgeClass: "border-teal-400/35 bg-teal-500/12 text-teal-200",
+  },
+  {
+    id: "deploy-tools",
+    title: "Araçlar & Canlıya Alma",
+    shortTitle: "Deploy & Ops",
+    description:
+      "Localhost vs Production farkları, Vercel ortam değişkenleri ve güvenli yayın akışı.",
+    accentHex: "#FBBF24",
+    badgeClass: "border-amber-400/35 bg-amber-500/12 text-amber-200",
+  },
+  {
+    id: "ai-eng",
+    title: "AI Mühendisliği",
+    shortTitle: "AI & Denetim",
+    description:
+      "LLM Tool güvenliği, Prompt Injection savunması ve mimari odaklı AI yönlendirme.",
+    accentHex: "#C084FC",
+    badgeClass: "border-purple-400/35 bg-purple-500/12 text-purple-200",
+  },
+];
+
+export const LESSON_TRACK_MAP: Record<LessonTrackId, LessonTrackMeta> =
+  LESSON_TRACKS.reduce(
+    (acc, track) => {
+      acc[track.id] = track;
+      return acc;
+    },
+    {} as Record<LessonTrackId, LessonTrackMeta>
+  );
+
+export const LEARNING_PATHS: LearningPath[] = [
+  {
+    id: "zero-to-first-15",
+    title: "Sıfırdan İlk 15 Dakika",
+    subtitle:
+      "Hiç kod bilmeyenler için tarayıcı, API, F12, .env ve veritabanı mantığını tek oturuşta kavra.",
+    badge: "BAŞLANGIÇ ROTASI",
+    accentClass: "border-emerald-400/40 bg-emerald-500/10 text-emerald-200",
+    lessonSlugs: [
+      "tarayici-vs-sunucu",
+      "api-ve-json-nedir",
+      "f12-devtools-rontgeni",
+      "env-ve-gizli-anahtarlar",
+      "veritabani-ve-yetki-temelleri",
+    ],
+  },
+  {
+    id: "launch-security-shield",
+    title: "Canlıya Çıkmadan Güvenlik Zırhı",
+    subtitle:
+      "Ürünü gerçek kullanıcılara açmadan önce .env sızıntısı, RLS ve IDOR açıklarını kapat.",
+    badge: "GÜVENLİK ROTASI",
+    accentClass: "border-amber-400/40 bg-amber-500/10 text-amber-200",
+    lessonSlugs: [
+      "env-ve-gizli-anahtarlar",
+      "git-deploy-ve-ortam-farklari",
+      "supabase-rls-kapi-bekcisi",
+      "cors-ve-idor-guvenlik-duvari",
+    ],
+  },
+  {
+    id: "scale-and-reliability",
+    title: "Ölçek & Performans Ustalığı",
+    subtitle:
+      "100+ eşzamanlı kullanıcı geldiğinde sistemi ayakta tutan async, JOIN/Index ve atomik kilit pratikleri.",
+    badge: "MİMARİ ROTASI",
+    accentClass: "border-rose-400/40 bg-rose-500/10 text-rose-200",
+    lessonSlugs: [
+      "http-durum-kodlari-ve-hata-avciligi",
+      "n-plus-one-ve-indexleme",
+      "race-condition-ve-atomik-kilit",
+    ],
+  },
+];
 
 export const LESSONS: LessonModule[] = [
   // =========================================================================
@@ -53,8 +175,9 @@ export const LESSONS: LessonModule[] = [
   // =========================================================================
   {
     slug: "tarayici-vs-sunucu",
-    code: "L0-01",
-    tier: 0,
+    code: "WEB-01",
+    track: "web",
+    depth: "kesif",
     availability: "active",
     title: "Tarayıcı vs Sunucu: İnternet Aslında Nasıl Çalışır?",
     subtitle:
@@ -186,8 +309,9 @@ export const LESSONS: LessonModule[] = [
   },
   {
     slug: "api-ve-json-nedir",
-    code: "L0-02",
-    tier: 0,
+    code: "API-01",
+    track: "network-api",
+    depth: "kesif",
     availability: "active",
     title: "API ve JSON: İki Sistemin Konuşma Dili",
     subtitle:
@@ -319,8 +443,9 @@ export const LESSONS: LessonModule[] = [
   // =========================================================================
   {
     slug: "f12-devtools-rontgeni",
-    code: "L0-03",
-    tier: 0,
+    code: "WEB-02",
+    track: "web",
+    depth: "kesif",
     availability: "active",
     title: "F12 DevTools: Bir Uygulamanın Röntgenini Çekmek",
     subtitle:
@@ -441,8 +566,9 @@ export const LESSONS: LessonModule[] = [
   },
   {
     slug: "env-ve-gizli-anahtarlar",
-    code: "L0-04",
-    tier: 0,
+    code: "SEC-01",
+    track: "security",
+    depth: "kesif",
     availability: "active",
     title: ".env ve Gizli Anahtarlar: Neyi Gösterip Neyi Saklamalı?",
     subtitle:
@@ -565,8 +691,9 @@ export const LESSONS: LessonModule[] = [
   },
   {
     slug: "veritabani-ve-yetki-temelleri",
-    code: "L0-05",
-    tier: 0,
+    code: "DB-01",
+    track: "database",
+    depth: "kesif",
     availability: "active",
     title: "Veritabanı & Yetki: Kimlik Kartı ile Kapı Kilidi Farkı",
     subtitle:
@@ -690,8 +817,9 @@ export const LESSONS: LessonModule[] = [
   // =========================================================================
   {
     slug: "http-durum-kodlari-ve-hata-avciligi",
-    code: "L1-01",
-    tier: 1,
+    code: "API-02",
+    track: "network-api",
+    depth: "temel",
     availability: "active",
     title: "HTTP Durum Kodları ve Async Hata Avcılığı",
     subtitle:
@@ -806,8 +934,9 @@ export const LESSONS: LessonModule[] = [
   },
   {
     slug: "git-deploy-ve-ortam-farklari",
-    code: "L1-02",
-    tier: 1,
+    code: "OPS-01",
+    track: "deploy-tools",
+    depth: "temel",
     availability: "active",
     title: '"Bende Çalışıyor": Localhost, Vercel ve Ortam Değişkenleri',
     subtitle:
@@ -924,8 +1053,9 @@ export const LESSONS: LessonModule[] = [
   // =========================================================================
   {
     slug: "supabase-rls-kapi-bekcisi",
-    code: "L2-01",
-    tier: 2,
+    code: "SEC-02",
+    track: "security",
+    depth: "uygulama",
     availability: "active",
     title: "Row Level Security (RLS): Veritabanının Görünmez Bekçisi",
     subtitle:
@@ -1032,8 +1162,9 @@ export const LESSONS: LessonModule[] = [
   },
   {
     slug: "cors-ve-idor-guvenlik-duvari",
-    code: "L2-02",
-    tier: 2,
+    code: "SEC-03",
+    track: "security",
+    depth: "uygulama",
     availability: "active",
     title: "CORS Duvarı ve IDOR: URL'deki ID'yi Değiştirince Ne Olur?",
     subtitle:
@@ -1144,8 +1275,9 @@ export const LESSONS: LessonModule[] = [
   // =========================================================================
   {
     slug: "n-plus-one-ve-indexleme",
-    code: "L3-01",
-    tier: 3,
+    code: "SYS-01",
+    track: "systems",
+    depth: "derinlik",
     availability: "active",
     title: "N+1 Sorgu Fırtınası ve B-Tree Index Mantığı",
     subtitle:
@@ -1251,8 +1383,9 @@ export const LESSONS: LessonModule[] = [
   },
   {
     slug: "race-condition-ve-atomik-kilit",
-    code: "L3-02",
-    tier: 3,
+    code: "SYS-02",
+    track: "systems",
+    depth: "derinlik",
     availability: "active",
     title: "Race Condition: Aynı Milisaniyede Gelen 2 İstek Sistemi Nasıl Kırar?",
     subtitle:

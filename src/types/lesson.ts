@@ -1,7 +1,16 @@
 import type { CaseSlug } from "./case";
 import type { DevTreeCategory } from "@/data/devTreeData";
 
-export type LessonTier = 0 | 1 | 2 | 3;
+export type LessonDepth = "kesif" | "temel" | "uygulama" | "derinlik";
+
+export type LessonTrackId =
+  | "web"
+  | "network-api"
+  | "security"
+  | "database"
+  | "systems"
+  | "deploy-tools"
+  | "ai-eng";
 
 export type LessonAvailability = "active" | "coming-soon";
 
@@ -18,15 +27,30 @@ export type VisualPlaygroundType =
   | "n-plus-one-meter"
   | "race-condition-duel";
 
-export interface LessonTierMeta {
-  tier: LessonTier;
-  code: string;
+export interface LessonDepthMeta {
+  depth: LessonDepth;
   label: string;
-  audience: string;
+  shortTag: string;
   description: string;
-  accentText: string;
   badgeClass: string;
-  borderClass: string;
+}
+
+export interface LessonTrackMeta {
+  id: LessonTrackId;
+  title: string;
+  shortTitle: string;
+  description: string;
+  accentHex: string;
+  badgeClass: string;
+}
+
+export interface LearningPath {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  accentClass: string;
+  lessonSlugs: string[];
 }
 
 export interface CodeRadarAnnotation {
@@ -80,7 +104,8 @@ export interface LessonReflexQuestion {
 export interface LessonModule {
   slug: string;
   code: string;
-  tier: LessonTier;
+  track: LessonTrackId;
+  depth: LessonDepth;
   availability: LessonAvailability;
   title: string;
   subtitle: string;

@@ -36,13 +36,13 @@ const PERSONAS: {
 }[] = [
   {
     id: "zero-code",
-    badge: "SEVİYE 0 • SIFIR KOD",
+    badge: "KEŞİF • SIFIR KOD",
     title: "Hiç kod bilmiyorum, AI ile yeni başladım",
     description:
       "Tarayıcı, sunucu, API, F12 ve .env kavramlarını uzun yazı okumadan 3 dakikalık canlı deneylerle öğrenmek istiyorum.",
     accentClass: "border-emerald-400/45 bg-emerald-500/12 text-emerald-200",
     recommendedLesson: {
-      code: "L0-01",
+      code: "WEB-01",
       title: "Tarayıcı vs Sunucu: İnternet Aslında Nasıl Çalışır?",
       slug: "tarayici-vs-sunucu",
       duration: "3 dk",
@@ -54,17 +54,17 @@ const PERSONAS: {
       xp: 50,
     },
     summaryNote:
-      "Önerilen Rota: Önce L0-01'den L0-05'e kadar 5 görsel dersi 15 dakikada bitir, ardından INC-00A/B/C başlangıç vakalarını çöz.",
+      "Önerilen Rota: 'Sıfırdan İlk 15 Dakika' rotasıyla 5 Keşif dersini bitir, ardından INC-00A/B/C başlangıç vakalarını çöz.",
   },
   {
     id: "vibecoder",
-    badge: "SEVİYE 1–2 • VİBECODER",
+    badge: "TEMEL & UYGULAMA • VİBECODER",
     title: "AI ile uygulama yapıyorum ama hatalarda tıkanıyorum",
     description:
       "Siteyi ayağa kaldırıyorum ama canlıda API key sızıntısı, RLS yetki hatası veya sonsuz loading çıkınca ne yapacağımı bilemiyorum.",
     accentClass: "border-sky-400/45 bg-sky-500/12 text-sky-200",
     recommendedLesson: {
-      code: "L2-01",
+      code: "SEC-02",
       title: "Row Level Security (RLS): Veritabanının Görünmez Bekçisi",
       slug: "supabase-rls-kapi-bekcisi",
       duration: "5 dk",
@@ -76,17 +76,17 @@ const PERSONAS: {
       xp: 100,
     },
     summaryNote:
-      "Önerilen Rota: Güvenlik & RLS dersleriyle zırhını kur, ardından INC-01, INC-02 ve INC-04 vakalarında canlı denetim yap.",
+      "Önerilen Rota: 'Canlıya Çıkmadan Güvenlik Zırhı' rotasıyla zırhını kur, ardından INC-01, INC-02 ve INC-04 vakalarında canlı denetim yap.",
   },
   {
     id: "architect",
-    badge: "SEVİYE 3 • KIDEMLİ MİMAR",
+    badge: "DERİNLİK • KIDEMLİ MİMAR",
     title: "Geliştiriciyim, ileri güvenlik & ölçek denetliyorum",
     description:
       "N+1 sorgu fırtınaları, Race Condition kilitleri, sahte ödeme Webhook'ları ve AI Prompt Injection açıklarını test etmek istiyorum.",
     accentClass: "border-rose-400/45 bg-rose-500/12 text-rose-200",
     recommendedLesson: {
-      code: "L3-02",
+      code: "SYS-02",
       title: "Race Condition: Aynı Milisaniyede 2 İstek Sistemi Nasıl Kırar?",
       slug: "race-condition-ve-atomik-kilit",
       duration: "6 dk",
@@ -98,7 +98,7 @@ const PERSONAS: {
       xp: 450,
     },
     summaryNote:
-      "Önerilen Rota: Doğrudan Zor seviye üretim krizlerine (INC-05 → INC-08) gir ve kusursuz (+25% Flawless) XP topla.",
+      "Önerilen Rota: Doğrudan Derinlik dersleri ve Zor seviye üretim krizlerine (INC-05 → INC-08) gir, kusursuz (+25% Flawless) XP topla.",
   },
 ];
 
