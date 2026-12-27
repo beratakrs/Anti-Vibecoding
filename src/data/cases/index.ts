@@ -1,0 +1,86 @@
+import type { CaseCatalogItem, CaseScenario, CaseSlug, TreeDomainId } from "@/types/case";
+import { CASE_01_API_LEAK } from "./case-01-api-leak";
+import { CASE_02_RLS_OPEN_DOOR } from "./case-02-rls-open-door";
+import { CASE_03_INFINITE_LOADING_CORS } from "./case-03-infinite-loading-cors";
+import { CASE_04_IDOR_INVOICE } from "./case-04-idor-invoice";
+import { CASE_05_N_PLUS_ONE_COLLAPSE } from "./case-05-n-plus-one";
+import { CASE_06_COUPON_RACE } from "./case-06-coupon-race";
+
+export interface TreeDomainMeta {
+  id: TreeDomainId;
+  order: number;
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+export const ARCHITECTURE_TREE_DOMAINS: TreeDomainMeta[] = [
+  {
+    id: "client-network",
+    order: 1,
+    title: "İstemci & Ağ Temelleri",
+    subtitle: "Tarayıcı, JS Bundle, HTTP & CORS",
+    description:
+      "Tarayıcıda neyin açıkta olduğunu, F12 Network okumayı ve HTTP istek-yanıt döngüsünü kavra.",
+  },
+  {
+    id: "database-rls",
+    order: 2,
+    title: "Veritabanı, SQL & RLS",
+    subtitle: "PostgreSQL, Satır Yetkisi & Sorgu Güvenliği",
+    description:
+      "Frontend filtresi yerine veritabanı çekirdeğinde yetkilendirme (RLS) ve güvenli şema tasarımı.",
+  },
+  {
+    id: "auth-security",
+    order: 3,
+    title: "Kimlik & Yetki Sınırları",
+    subtitle: "Session, JWT, IDOR & Ownership",
+    description:
+      "Giriş yapmış bir kullanıcının başkasının kaynağına erişmesini sunucu katmanında engelle.",
+  },
+  {
+    id: "scale-performance",
+    order: 4,
+    title: "Ölçekleme & Performans",
+    subtitle: "N+1 SQL, Index, Caching & Transaction",
+    description:
+      "100+ eşzamanlı kullanıcı geldiğinde sistemi kilitleyen darboğazları ve race condition'ları çöz.",
+  },
+];
+
+const ALL_SCENARIOS: CaseScenario[] = [
+  CASE_01_API_LEAK,
+  CASE_02_RLS_OPEN_DOOR,
+  CASE_03_INFINITE_LOADING_CORS,
+  CASE_04_IDOR_INVOICE,
+  CASE_05_N_PLUS_ONE_COLLAPSE,
+  CASE_06_COUPON_RACE,
+];
+
+export const CASE_CATALOG: CaseCatalogItem[] = ALL_SCENARIOS.map((s) => ({
+  slug: s.slug,
+  code: s.code,
+  number: s.number,
+  title: s.title,
+  tagline: s.tagline,
+  category: s.category,
+  treeDomainId: s.treeDomainId,
+  difficulty: s.difficulty,
+  xpReward: s.xpReward,
+  estimatedMinutes: s.estimatedMinutes,
+  availability: s.availability,
+}));
+
+const ACTIVE_SCENARIOS: Record<CaseSlug, CaseScenario> = {
+  "f12-api-key-leak": CASE_01_API_LEAK,
+  "rls-open-database": CASE_02_RLS_OPEN_DOOR,
+  "infinite-loading-cors": CASE_03_INFINITE_LOADING_CORS,
+  "idor-invoice-exposure": CASE_04_IDOR_INVOICE,
+  "n-plus-one-collapse": CASE_05_N_PLUS_ONE_COLLAPSE,
+  "coupon-race-condition": CASE_06_COUPON_RACE,
+};
+
+export function getCaseScenario(slug: string): CaseScenario | null {
+  return ACTIVE_SCENARIOS[slug as CaseSlug] ?? null;
+}
