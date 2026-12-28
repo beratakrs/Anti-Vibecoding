@@ -35,9 +35,9 @@ export interface CategoryMeta {
 export const CATEGORY_META: Record<DevTreeCategory, CategoryMeta> = {
   root: {
     label: "Core",
-    accent: "#38BDF8",
-    badgeBg: "rgba(56, 189, 248, 0.14)",
-    border: "rgba(56, 189, 248, 0.45)",
+    accent: "#F59E0B",
+    badgeBg: "rgba(245, 158, 11, 0.14)",
+    border: "rgba(245, 158, 11, 0.45)",
   },
   programming: {
     label: "Programming",

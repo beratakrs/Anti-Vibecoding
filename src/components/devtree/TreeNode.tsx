@@ -95,7 +95,7 @@ function TreeNodeComponent({ data }: NodeProps<DevTreeFlowNode>) {
       : isOnActivePath
         ? catMeta.border
         : level === 0
-          ? "rgba(56, 189, 248, 0.38)"
+          ? "rgba(245, 158, 11, 0.42)"
           : level === 1
             ? "rgba(255, 255, 255, 0.14)"
             : "rgba(255, 255, 255, 0.10)";
@@ -105,7 +105,7 @@ function TreeNodeComponent({ data }: NodeProps<DevTreeFlowNode>) {
     : isSearchMatch
       ? "0 0 0 1px rgba(56, 189, 248, 0.7), 0 0 22px -4px rgba(56, 189, 248, 0.45)"
       : level === 0
-        ? "0 0 32px -8px rgba(56, 189, 248, 0.32), 0 12px 28px -10px rgba(0, 0, 0, 0.75)"
+        ? "0 0 38px -6px rgba(245, 158, 11, 0.34), 0 12px 28px -10px rgba(0, 0, 0, 0.8)"
         : isOnActivePath
           ? `0 6px 20px -8px ${catMeta.accent}30`
           : "0 8px 24px -10px rgba(0, 0, 0, 0.65)";

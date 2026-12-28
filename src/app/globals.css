@@ -50,8 +50,10 @@ body {
   background: rgba(148, 163, 184, 0.38);
 }
 
-/* Blend React Flow dark canvas seamlessly with midnight-ink surface */
-.devtree-flow .react-flow {
-  background-color: #0b1120;
+/* Keep React Flow pane transparent so DevTreeCanvas atmospheric gradients show through */
+.devtree-flow .react-flow,
+.devtree-flow .react-flow__background {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 

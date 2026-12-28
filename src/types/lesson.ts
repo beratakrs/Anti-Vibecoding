@@ -25,7 +25,16 @@ export type VisualPlaygroundType =
   | "rls-policy-filter"
   | "idor-url-slider"
   | "n-plus-one-meter"
-  | "race-condition-duel";
+  | "race-condition-duel"
+  | "ai-hallucination-radar"
+  | "prompt-injection-sandbox"
+  | "browser-storage-vault"
+  | "rate-limit-burst"
+  | "db-relation-join"
+  | "sql-injection-lab"
+  | "password-hash-viewer"
+  | "git-time-machine"
+  | "cache-hit-miss";
 
 export interface LessonDepthMeta {
   depth: LessonDepth;

@@ -199,7 +199,7 @@ export function StartPathRecommender() {
         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
           <span className="inline-flex items-center gap-1.5">
             <Cpu className="h-3.5 w-3.5 text-indigo-300" />
-            11 İnteraktif Görsel Ders + 11 Canlı Vaka Simülasyonu
+            20 İnteraktif Görsel Ders + 11 Canlı Vaka Simülasyonu
           </span>
           <Link href="/learn" className="text-sky-300 hover:text-sky-200 font-medium">
             Tüm Eğitimlere Git →

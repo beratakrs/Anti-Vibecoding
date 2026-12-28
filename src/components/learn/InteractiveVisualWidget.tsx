@@ -32,6 +32,17 @@ import {
   RaceConditionDuelPlayground,
   RlsPolicyFilterPlayground,
 } from "./AdvancedVisualWidgets";
+import {
+  AiHallucinationRadarPlayground,
+  BrowserStorageVaultPlayground,
+  CacheHitMissPlayground,
+  DbRelationJoinPlayground,
+  GitTimeMachinePlayground,
+  PasswordHashViewerPlayground,
+  PromptInjectionSandboxPlayground,
+  RateLimitBurstPlayground,
+  SqlInjectionLabPlayground,
+} from "./ExtendedVisualWidgets";
 
 interface InteractiveVisualWidgetProps {
   type: VisualPlaygroundType;
@@ -61,6 +72,24 @@ export function InteractiveVisualWidget({ type }: InteractiveVisualWidgetProps) 
       return <NPlusOneMeterPlayground />;
     case "race-condition-duel":
       return <RaceConditionDuelPlayground />;
+    case "ai-hallucination-radar":
+      return <AiHallucinationRadarPlayground />;
+    case "prompt-injection-sandbox":
+      return <PromptInjectionSandboxPlayground />;
+    case "browser-storage-vault":
+      return <BrowserStorageVaultPlayground />;
+    case "rate-limit-burst":
+      return <RateLimitBurstPlayground />;
+    case "db-relation-join":
+      return <DbRelationJoinPlayground />;
+    case "sql-injection-lab":
+      return <SqlInjectionLabPlayground />;
+    case "password-hash-viewer":
+      return <PasswordHashViewerPlayground />;
+    case "git-time-machine":
+      return <GitTimeMachinePlayground />;
+    case "cache-hit-miss":
+      return <CacheHitMissPlayground />;
   }
 }
 

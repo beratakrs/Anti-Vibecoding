@@ -6,6 +6,7 @@ import type {
   LessonTrackId,
   LessonTrackMeta,
 } from "@/types/lesson";
+import { EXTENDED_LESSONS } from "./extendedLessons";
 
 export const LESSON_DEPTH_ORDER: LessonDepth[] = [
   "kesif",
@@ -158,18 +159,33 @@ export const LEARNING_PATHS: LearningPath[] = [
     id: "scale-and-reliability",
     title: "Ölçek & Performans Ustalığı",
     subtitle:
-      "100+ eşzamanlı kullanıcı geldiğinde sistemi ayakta tutan async, JOIN/Index ve atomik kilit pratikleri.",
+      "100+ eşzamanlı kullanıcı geldiğinde sistemi ayakta tutan Cache, JOIN/Index ve atomik kilit pratikleri.",
     badge: "MİMARİ ROTASI",
     accentClass: "border-rose-400/40 bg-rose-500/10 text-rose-200",
     lessonSlugs: [
       "http-durum-kodlari-ve-hata-avciligi",
+      "cache-ve-cdn-hizlandirma",
       "n-plus-one-ve-indexleme",
       "race-condition-ve-atomik-kilit",
     ],
   },
+  {
+    id: "ai-architect-track",
+    title: "AI Çağında Kod & Agent Denetimi",
+    subtitle:
+      "AI'ın neden tehlikeli kod yazdığını, Prompt Injection savunmasını, SQL Injection'ı ve Git Rollback sigortasını kavra.",
+    badge: "AI & GÜVENLİK",
+    accentClass: "border-purple-400/40 bg-purple-500/10 text-purple-200",
+    lessonSlugs: [
+      "ai-nasil-kod-uretir",
+      "git-branch-ve-rollback",
+      "sql-injection-ve-parametreli-sorgu",
+      "prompt-injection-ve-tool-guvenligi",
+    ],
+  },
 ];
 
-export const LESSONS: LessonModule[] = [
+export const CORE_LESSONS: LessonModule[] = [
   // =========================================================================
   // SEVİYE 0 — AKTİF DERSLER
   // =========================================================================
@@ -1493,6 +1509,8 @@ export const LESSONS: LessonModule[] = [
     },
   },
 ];
+
+export const LESSONS: LessonModule[] = [...CORE_LESSONS, ...EXTENDED_LESSONS];
 
 export function getLessonBySlug(slug: string): LessonModule | undefined {
   return LESSONS.find((lesson) => lesson.slug === slug);

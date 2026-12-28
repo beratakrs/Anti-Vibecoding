@@ -384,7 +384,18 @@ function DevTreeFlowInner() {
   }, [fitView]);
 
   return (
-    <div className="devtree-flow relative h-full w-full">
+    <div
+      className="devtree-flow relative h-full w-full overflow-hidden"
+      style={{
+        backgroundColor: "#0E161C",
+        backgroundImage: [
+          "radial-gradient(ellipse 42% 55% at 24% 52%, rgba(245, 158, 11, 0.24) 0%, rgba(217, 119, 6, 0.09) 42%, transparent 74%)",
+          "radial-gradient(ellipse 52% 62% at 86% 24%, rgba(20, 184, 166, 0.20) 0%, rgba(15, 118, 110, 0.08) 46%, transparent 75%)",
+          "radial-gradient(ellipse 48% 54% at 80% 82%, rgba(14, 116, 144, 0.22) 0%, rgba(8, 145, 178, 0.07) 48%, transparent 74%)",
+          "linear-gradient(135deg, #0D1419 0%, #101B22 52%, #0C181E 100%)",
+        ].join(", "),
+      }}
+    >
       {/* Floating Top Minimalist Control Bar */}
       <FloatingHeader
         searchQuery={searchQuery}
@@ -413,12 +424,14 @@ function DevTreeFlowInner() {
         elementsSelectable={true}
         zoomOnDoubleClick={false}
         proOptions={{ hideAttribution: true }}
+        style={{ background: "transparent" }}
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={24}
+          bgColor="transparent"
+          gap={22}
           size={1.15}
-          color="rgba(148, 163, 184, 0.16)"
+          color="rgba(148, 163, 184, 0.20)"
         />
       </ReactFlow>
 
