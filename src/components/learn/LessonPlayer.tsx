@@ -2,22 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Code2,
-  Cpu,
-  Eye,
-  EyeOff,
-  Flame,
-  Lightbulb,
-  ShieldAlert,
-  Sparkles,
-  Trophy,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, X } from "lucide-react";
 import type { LessonModule } from "@/types/lesson";
 import {
   LESSON_DEPTHS,
@@ -26,17 +11,22 @@ import {
 } from "@/data/lessons";
 import { markLessonCompleted } from "@/engine/lessonProgress";
 import { InteractiveVisualWidget } from "./InteractiveVisualWidget";
+import {
+  primaryButton,
+  secondaryButton,
+  sectionLabel,
+} from "@/components/ui/styles";
 
 interface LessonPlayerProps {
   lesson: LessonModule;
 }
 
 const STEPS = [
-  { id: 1, label: "Zihinsel Model", icon: Lightbulb },
-  { id: 2, label: "Canlı Deney", icon: Cpu },
-  { id: 3, label: "Kod Radarı", icon: Code2 },
-  { id: 4, label: "Hızlı Kontrol", icon: CheckCircle2 },
-] as const;
+  { id: 1 as const, code: "01", label: "Zihinsel model" },
+  { id: 2 as const, code: "02", label: "Canlı deney" },
+  { id: 3 as const, code: "03", label: "Kod radarı" },
+  { id: 4 as const, code: "04", label: "Hızlı kontrol" },
+];
 
 export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -46,6 +36,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [earnedXp, setEarnedXp] = useState(0);
+  const [copiedTip, setCopiedTip] = useState(false);
 
   const depthMeta = LESSON_DEPTHS[lesson.depth];
   const trackMeta = LESSON_TRACK_MAP[lesson.track];
@@ -69,6 +60,17 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     }
   };
 
+  const handleCopyTip = async () => {
+    if (!lesson.codeRadar?.aiPromptTip) return;
+    try {
+      await navigator.clipboard.writeText(lesson.codeRadar.aiPromptTip);
+      setCopiedTip(true);
+      setTimeout(() => setCopiedTip(false), 1800);
+    } catch {
+      // Ignore
+    }
+  };
+
   if (
     !lesson.analogy ||
     !lesson.visual ||
@@ -76,14 +78,13 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     !lesson.reflexCheck
   ) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-slate-300">Bu eğitim modülü yakında aktif olacak.</p>
-        <Link
-          href="/learn"
-          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 py-2 text-xs font-semibold text-sky-200"
-        >
+      <div className="mx-auto max-w-[920px] px-4 py-16 text-center space-y-4">
+        <p className="text-[14px] text-slate-400">
+          Bu eğitim modülü yakında aktif olacak.
+        </p>
+        <Link href="/learn" className={secondaryButton}>
           <ArrowLeft className="h-3.5 w-3.5" />
-          Eğitimlere Dön
+          Eğitimlere dön
         </Link>
       </div>
     );
@@ -94,44 +95,38 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     lesson.codeRadar.annotations[0];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-6">
-      {/* Top Breadcrumb & Title */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-[920px] px-4 py-8 sm:px-6 sm:py-10 space-y-8">
+      {/* Top Breadcrumb + Metadata */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[12px]">
         <Link
           href="/learn"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-sky-300 transition-colors"
+          className="inline-flex items-center gap-1.5 text-slate-400 transition-colors hover:text-slate-100"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Tüm Eğitimler
+          Eğitimler
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${trackMeta.badgeClass}`}
-          >
-            {trackMeta.shortTitle} · {lesson.code}
-          </span>
-          <span
-            className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${depthMeta.badgeClass}`}
-          >
-            {depthMeta.label}
-          </span>
-          <span className="rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
-            +{lesson.xpReward} XP
-          </span>
-        </div>
+        <span className="font-mono text-[11px] text-slate-500">
+          {trackMeta.shortTitle} · {lesson.code} · {depthMeta.label} · ~
+          {lesson.durationMinutes} dk · +{lesson.xpReward} XP
+        </span>
       </div>
 
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">
+      {/* Title */}
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-100 sm:text-[28px]">
           {lesson.title}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-400">{lesson.subtitle}</p>
-      </div>
+        <p className="text-[14px] leading-relaxed text-slate-400">
+          {lesson.subtitle}
+        </p>
+      </header>
 
-      {/* 4-Step Stepper */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {/* Quiet Underline Stepper */}
+      <nav
+        aria-label="Ders adımları"
+        className="flex gap-6 overflow-x-auto border-b border-white/[0.08]"
+      >
         {STEPS.map((s) => {
-          const Icon = s.icon;
           const isCurrent = step === s.id;
           const isPast = step > s.id || (s.id === 4 && completed);
           return (
@@ -139,366 +134,342 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               key={s.id}
               type="button"
               onClick={() => setStep(s.id)}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-all cursor-pointer ${
+              className={`relative shrink-0 cursor-pointer pb-2.5 text-[13px] transition-colors ${
                 isCurrent
-                  ? "border-sky-400/55 bg-[#162340] text-sky-100 shadow-[0_0_20px_rgba(56,189,248,0.12)]"
+                  ? "text-slate-100 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-slate-100"
                   : isPast
-                  ? "border-emerald-400/30 bg-emerald-500/8 text-emerald-200"
-                  : "border-slate-400/15 bg-[#10192E] text-slate-400 hover:border-slate-400/30 hover:text-slate-200"
+                  ? "text-emerald-400/85 hover:text-emerald-300"
+                  : "text-slate-500 hover:text-slate-300"
               }`}
             >
-              <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold ${
-                  isCurrent
-                    ? "bg-sky-400/20 text-sky-300"
-                    : isPast
-                    ? "bg-emerald-500/20 text-emerald-300"
-                    : "bg-slate-800 text-slate-400"
-                }`}
-              >
-                {isPast && !isCurrent ? "✓" : s.id}
+              <span className="mr-1.5 font-mono text-[11px]">
+                {isPast && !isCurrent ? "✓" : s.code}
               </span>
-              <span className="truncate flex items-center gap-1.5">
-                <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                {s.label}
-              </span>
+              {s.label}
             </button>
           );
         })}
-      </div>
+      </nav>
 
-      {/* Step Content Card */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.18 }}
-          className="rounded-2xl border border-slate-400/15 bg-[#111B30] p-5 sm:p-7 shadow-[0_12px_40px_rgba(2,6,23,0.45)]"
-        >
-          {/* STEP 1: ANALOGY */}
-          {step === 1 && (
-            <div className="space-y-6">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-[11px] font-medium text-sky-200 mb-3">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Adım 1 / 4 — Kodsuz Zihinsel Model
-                </div>
-                <h2 className="text-xl font-bold text-slate-100">
-                  {lesson.analogy.headline}
-                </h2>
-                <p className="mt-1 text-sm text-slate-400">
-                  {lesson.analogy.subtitle}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {lesson.analogy.metaphorCards.map((card) => (
-                  <div
-                    key={card.id}
-                    className={`rounded-xl border p-4 flex flex-col justify-between ${
-                      card.visibility === "public"
-                        ? "border-amber-400/25 bg-[#0D162B]"
-                        : "border-emerald-400/25 bg-[#0D162B]"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                            card.visibility === "public"
-                              ? "bg-amber-500/15 text-amber-200"
-                              : "bg-emerald-500/15 text-emerald-200"
-                          }`}
-                        >
-                          {card.visibility === "public" ? (
-                            <Eye className="h-3 w-3" />
-                          ) : (
-                            <EyeOff className="h-3 w-3" />
-                          )}
-                          {card.emojiOrTag}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-bold text-slate-100">
-                        {card.role}
-                      </h3>
-                      <div className="mt-0.5 font-mono text-[11px] text-sky-300">
-                        {card.techName}
-                      </div>
-                      <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                        {card.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-start gap-3 rounded-xl border border-sky-400/30 bg-sky-500/10 p-4">
-                <Lightbulb className="h-5 w-5 text-sky-300 shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm leading-relaxed text-sky-100">
-                  {lesson.analogy.keyTakeaway}
-                </p>
-              </div>
+      {/* Active Step Content */}
+      <div className="min-h-[340px]">
+        {/* STEP 1: ANALOGY */}
+        {step === 1 && (
+          <div className="space-y-8">
+            <div className="space-y-1.5">
+              <div className={sectionLabel}>01 · Zihinsel model</div>
+              <h2 className="text-[18px] font-medium text-slate-100">
+                {lesson.analogy.headline}
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-slate-400">
+                {lesson.analogy.subtitle}
+              </p>
             </div>
-          )}
 
-          {/* STEP 2: INTERACTIVE VISUAL SANDBOX */}
-          {step === 2 && (
-            <div className="space-y-5">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-medium text-indigo-200 mb-3">
-                  <Cpu className="h-3.5 w-3.5" />
-                  Adım 2 / 4 — Tıkla, Kır, Gözünle Gör
+            <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
+              {lesson.analogy.metaphorCards.map((card) => (
+                <div
+                  key={card.id}
+                  className="border-t border-white/[0.08] pt-3.5 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] text-slate-500">
+                    <span>{card.techName}</span>
+                    <span
+                      className={
+                        card.visibility === "public"
+                          ? "text-amber-400/80"
+                          : "text-emerald-400/80"
+                      }
+                    >
+                      {card.visibility === "public" ? "açık" : "gizli"}
+                    </span>
+                  </div>
+                  <h3 className="text-[14px] font-medium text-slate-100">
+                    {card.role}
+                  </h3>
+                  <p className="text-[13px] leading-relaxed text-slate-400">
+                    {card.description}
+                  </p>
                 </div>
-                <h2 className="text-xl font-bold text-slate-100">
-                  {lesson.visual.title}
-                </h2>
-                <p className="mt-1 text-sm text-slate-400">
-                  {lesson.visual.instruction}
-                </p>
-              </div>
+              ))}
+            </div>
 
+            <blockquote className="border-l-2 border-slate-500 pl-4 text-[13.5px] leading-relaxed text-slate-300">
+              {lesson.analogy.keyTakeaway}
+            </blockquote>
+          </div>
+        )}
+
+        {/* STEP 2: INTERACTIVE VISUAL SANDBOX */}
+        {step === 2 && (
+          <div className="space-y-6">
+            <div className="space-y-1.5">
+              <div className={sectionLabel}>02 · Canlı deney</div>
+              <h2 className="text-[18px] font-medium text-slate-100">
+                {lesson.visual.title}
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-slate-400">
+                {lesson.visual.instruction}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-white/[0.08] bg-[#0F1729] p-4 sm:p-5">
               <InteractiveVisualWidget type={lesson.visual.playgroundType} />
-
-              <div className="flex items-start gap-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-4">
-                <Sparkles className="h-5 w-5 text-indigo-300 shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm leading-relaxed text-indigo-100">
-                  {lesson.visual.ahaNote}
-                </p>
-              </div>
             </div>
-          )}
 
-          {/* STEP 3: CODE RADAR */}
-          {step === 3 && (
-            <div className="space-y-5">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-200 mb-3">
-                  <Code2 className="h-3.5 w-3.5" />
-                  Adım 3 / 4 — Kod Yazma, Kırmızı Bayrağı Tanı
+            <blockquote className="border-l-2 border-slate-500 pl-4 text-[13px] leading-relaxed text-slate-400">
+              {lesson.visual.ahaNote}
+            </blockquote>
+          </div>
+        )}
+
+        {/* STEP 3: CODE RADAR */}
+        {step === 3 && (
+          <div className="space-y-6">
+            <div className="space-y-1.5">
+              <div className={sectionLabel}>03 · Kod radarı</div>
+              <h2 className="text-[18px] font-medium text-slate-100">
+                {lesson.codeRadar.title}
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-slate-400">
+                {lesson.codeRadar.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* Code Panel */}
+              <div className="lg:col-span-7 overflow-hidden rounded-md border border-white/[0.08] bg-[#080D19]">
+                <div className="border-b border-white/[0.06] px-3 py-1.5 font-mono text-[11px] text-slate-500">
+                  {lesson.codeRadar.fileName}
                 </div>
-                <h2 className="text-xl font-bold text-slate-100">
-                  {lesson.codeRadar.title}
-                </h2>
-                <p className="mt-1 text-sm text-slate-400">
-                  {lesson.codeRadar.subtitle}
-                </p>
-              </div>
+                <div className="overflow-x-auto py-2 font-mono text-[12px]">
+                  {lesson.codeRadar.codeLines.map((line, index) => {
+                    const lineNum = index + 1;
+                    const annotation = lesson.codeRadar?.annotations.find(
+                      (a) => a.lineNumber === lineNum
+                    );
+                    const isSelected =
+                      annotation && annotation.id === activeAnnotation?.id;
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                {/* Code Block */}
-                <div className="lg:col-span-7 rounded-xl border border-slate-400/15 bg-[#080E1C] overflow-hidden">
-                  <div className="border-b border-slate-400/10 bg-[#0D1528] px-4 py-2 font-mono text-[11px] text-slate-400">
-                    {lesson.codeRadar.fileName}
-                  </div>
-                  <div className="p-3 font-mono text-xs overflow-x-auto space-y-0.5">
-                    {lesson.codeRadar.codeLines.map((line, index) => {
-                      const lineNum = index + 1;
-                      const annotation = lesson.codeRadar?.annotations.find(
-                        (a) => a.lineNumber === lineNum
-                      );
-                      const isSelected =
-                        annotation && annotation.id === activeAnnotation?.id;
-
-                      return (
-                        <div
-                          key={lineNum}
-                          onClick={() => {
-                            if (annotation) setSelectedAnnotationId(annotation.id);
-                          }}
-                          className={`flex items-start gap-3 rounded-md px-2 py-1 transition-colors ${
-                            annotation ? "cursor-pointer" : ""
-                          } ${
-                            isSelected
-                              ? annotation.severity === "danger"
-                                ? "bg-rose-500/20 border border-rose-400/40"
-                                : annotation.severity === "warning"
-                                ? "bg-amber-500/20 border border-amber-400/40"
-                                : "bg-emerald-500/20 border border-emerald-400/40"
-                              : annotation
-                              ? "bg-slate-800/45 hover:bg-slate-800/75"
-                              : ""
-                          }`}
-                        >
-                          <span className="w-5 shrink-0 select-none text-right text-slate-500">
-                            {lineNum}
-                          </span>
-                          <span className="whitespace-pre text-slate-200">
-                            {line || " "}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Annotation Inspector */}
-                <div className="lg:col-span-5 flex flex-col gap-2.5">
-                  {lesson.codeRadar.annotations.map((ann) => {
-                    const isSelected = ann.id === activeAnnotation?.id;
                     return (
-                      <button
-                        key={ann.id}
-                        type="button"
-                        onClick={() => setSelectedAnnotationId(ann.id)}
-                        className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                      <div
+                        key={lineNum}
+                        onClick={() => {
+                          if (annotation) setSelectedAnnotationId(annotation.id);
+                        }}
+                        className={`flex items-start gap-3 px-3 py-[3px] transition-colors ${
+                          annotation ? "cursor-pointer" : ""
+                        } ${
                           isSelected
-                            ? ann.severity === "danger"
-                              ? "border-rose-400/50 bg-rose-500/12"
-                              : ann.severity === "warning"
-                              ? "border-amber-400/50 bg-amber-500/12"
-                              : "border-emerald-400/50 bg-emerald-500/12"
-                            : "border-slate-400/15 bg-[#0D1528] hover:border-slate-400/35"
+                            ? annotation.severity === "danger"
+                              ? "border-l-2 border-rose-500 bg-rose-500/12 text-rose-100"
+                              : annotation.severity === "warning"
+                              ? "border-l-2 border-amber-500 bg-amber-500/12 text-amber-100"
+                              : "border-l-2 border-emerald-500 bg-emerald-500/12 text-emerald-100"
+                            : annotation
+                            ? "bg-white/[0.03] text-slate-200 hover:bg-white/[0.06]"
+                            : "text-slate-400"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-xs font-semibold text-slate-100">
-                            {ann.label}
-                          </span>
-                          <span className="font-mono text-[10px] text-slate-400">
-                            Satır {ann.lineNumber}
-                          </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-slate-300">
-                          {ann.explanation}
-                        </p>
-                      </button>
+                        <span className="w-4 shrink-0 select-none text-right text-slate-600">
+                          {lineNum}
+                        </span>
+                        <span className="whitespace-pre">{line || " "}</span>
+                      </div>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mb-1">
-                  AI&apos;a Vereceğin Mimari Talimat
-                </div>
-                <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-                  {lesson.codeRadar.aiPromptTip}
-                </p>
-              </div>
-            </div>
-          )}
+              {/* Annotation Rows */}
+              <div className="lg:col-span-5 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+                {lesson.codeRadar.annotations.map((ann) => {
+                  const isSelected = ann.id === activeAnnotation?.id;
+                  const dotColor =
+                    ann.severity === "danger"
+                      ? "bg-rose-500"
+                      : ann.severity === "warning"
+                      ? "bg-amber-500"
+                      : "bg-emerald-500";
 
-          {/* STEP 4: REFLEX CHECK */}
-          {step === 4 && (
-            <div className="space-y-5">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-200 mb-3">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Adım 4 / 4 — Tek Soruluk Refleks Kontrolü
-                </div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-100 leading-snug">
-                  {lesson.reflexCheck.prompt}
-                </h2>
-              </div>
-
-              <div className="space-y-2.5">
-                {lesson.reflexCheck.options.map((opt) => {
-                  const isPicked = selectedOptionId === opt.id;
                   return (
                     <button
-                      key={opt.id}
+                      key={ann.id}
                       type="button"
-                      onClick={() =>
-                        handleSelectReflexOption(opt.id, opt.isCorrect)
-                      }
-                      className={`w-full rounded-xl border p-4 text-left text-sm transition-all cursor-pointer ${
-                        isPicked
-                          ? opt.isCorrect
-                            ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-100"
-                            : "border-rose-400/60 bg-rose-500/15 text-rose-100"
-                          : "border-slate-400/15 bg-[#0D1528] text-slate-200 hover:border-sky-400/40"
+                      onClick={() => setSelectedAnnotationId(ann.id)}
+                      className={`w-full cursor-pointer px-2 py-3 text-left transition-colors ${
+                        isSelected ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
                       }`}
                     >
-                      {opt.label}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-200">
+                          <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+                          {ann.label}
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-600">
+                          L{ann.lineNumber}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-400">
+                        {ann.explanation}
+                      </p>
                     </button>
                   );
                 })}
               </div>
+            </div>
 
-              {selectedOption && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`flex items-start gap-3 rounded-xl border p-4 text-xs sm:text-sm ${
-                    selectedOption.isCorrect
-                      ? "border-emerald-400/45 bg-emerald-500/12 text-emerald-100"
-                      : "border-rose-400/45 bg-rose-500/12 text-rose-100"
-                  }`}
+            <div className="rounded-md border border-white/[0.08] bg-[#0F1729] p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className={sectionLabel}>AI&apos;a vereceğin talimat</span>
+                <button
+                  type="button"
+                  onClick={handleCopyTip}
+                  className="inline-flex cursor-pointer items-center gap-1 text-[12px] text-slate-400 hover:text-slate-100"
                 >
-                  {selectedOption.isCorrect ? (
-                    <Trophy className="h-5 w-5 text-emerald-300 shrink-0 mt-0.5" />
+                  {copiedTip ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      Kopyalandı
+                    </>
                   ) : (
-                    <ShieldAlert className="h-5 w-5 text-rose-300 shrink-0 mt-0.5" />
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Kopyala
+                    </>
                   )}
-                  <div className="space-y-2">
-                    <p className="leading-relaxed">{selectedOption.feedback}</p>
-                    {selectedOption.isCorrect && (
-                      <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2.5 py-1 font-mono text-xs font-semibold text-amber-200">
-                          <Flame className="h-3.5 w-3.5" />
-                          {earnedXp > 0
-                            ? `+${earnedXp} XP Kazanıldı!`
-                            : "Ders Tamamlandı"}
-                        </span>
+                </button>
+              </div>
+              <p className="text-[13px] leading-relaxed text-slate-300">
+                {lesson.codeRadar.aiPromptTip}
+              </p>
+            </div>
+          </div>
+        )}
 
-                        {nextLesson && (
-                          <Link
-                            href={`/learn/${nextLesson.slug}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-300 transition-colors"
-                          >
-                            Sonraki Ders: {nextLesson.code}
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Link>
-                        )}
+        {/* STEP 4: REFLEX CHECK */}
+        {step === 4 && (
+          <div className="space-y-6">
+            <div className="space-y-1.5">
+              <div className={sectionLabel}>04 · Hızlı kontrol</div>
+              <h2 className="text-[17px] font-medium leading-snug text-slate-100">
+                {lesson.reflexCheck.prompt}
+              </h2>
+            </div>
 
-                        {lesson.linkedCaseSlug && (
-                          <Link
-                            href={`/cases/${lesson.linkedCaseSlug}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/25 transition-colors"
-                          >
-                            Şimdi Arenada Pratik Yap
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Link>
-                        )}
-                      </div>
+            <div
+              role="radiogroup"
+              className="divide-y divide-white/[0.06] border-y border-white/[0.06]"
+            >
+              {lesson.reflexCheck.options.map((opt) => {
+                const isPicked = selectedOptionId === opt.id;
+                const isRight = isPicked && opt.isCorrect;
+                const isWrong = isPicked && !opt.isCorrect;
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isPicked}
+                    onClick={() =>
+                      handleSelectReflexOption(opt.id, opt.isCorrect)
+                    }
+                    className={`flex w-full cursor-pointer items-start gap-3 px-2 py-3.5 text-left text-[13.5px] transition-colors ${
+                      isRight
+                        ? "bg-emerald-500/[0.08] text-slate-100"
+                        : isWrong
+                        ? "bg-rose-500/[0.08] text-rose-100"
+                        : "text-slate-300 hover:bg-white/[0.025]"
+                    }`}
+                  >
+                    <span
+                      className={`mt-1 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border ${
+                        isRight
+                          ? "border-emerald-400 text-emerald-400"
+                          : isWrong
+                          ? "border-rose-400 text-rose-400"
+                          : "border-white/20"
+                      }`}
+                    >
+                      {isRight && <Check className="h-2.5 w-2.5" />}
+                      {isWrong && <X className="h-2.5 w-2.5" />}
+                    </span>
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedOption && (
+              <div
+                className={`space-y-4 border-l-2 pl-4 text-[13px] ${
+                  selectedOption.isCorrect
+                    ? "border-emerald-500/70"
+                    : "border-rose-500/70"
+                }`}
+              >
+                <p className="leading-relaxed text-slate-200">
+                  {selectedOption.feedback}
+                  {selectedOption.isCorrect && earnedXp > 0 && (
+                    <span className="ml-2 font-mono text-[12px] text-emerald-400">
+                      +{earnedXp} XP
+                    </span>
+                  )}
+                </p>
+
+                {selectedOption.isCorrect && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {nextLesson && (
+                      <Link
+                        href={`/learn/${nextLesson.slug}`}
+                        className={primaryButton}
+                      >
+                        Sonraki ders ({nextLesson.code})
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+
+                    {lesson.linkedCaseSlug && (
+                      <Link
+                        href={`/cases/${lesson.linkedCaseSlug}`}
+                        className={secondaryButton}
+                      >
+                        Arenada pratik yap →
+                      </Link>
                     )}
                   </div>
-                </motion.div>
-              )}
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
-      {/* Bottom Prev / Next Step Bar */}
-      <div className="flex items-center justify-between pt-1">
+      {/* Footer Prev / Next */}
+      <div className="flex items-center justify-between border-t border-white/[0.07] pt-5">
         <button
           type="button"
           disabled={step === 1}
           onClick={() => setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3 | 4)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/20 bg-[#10192E] px-4 py-2 text-xs font-medium text-slate-200 hover:border-slate-400/40 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+          className={`${secondaryButton} disabled:opacity-35 disabled:cursor-not-allowed`}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Önceki Adım
+          Önceki
         </button>
 
         {step < 4 ? (
           <button
             type="button"
             onClick={() => setStep((s) => Math.min(4, s + 1) as 1 | 2 | 3 | 4)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-400 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 cursor-pointer transition-colors"
+            className={primaryButton}
           >
-            Sonraki Adım
+            Sonraki
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : (
-          <Link
-            href="/learn"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/25 bg-[#10192E] px-4 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/40 transition-colors"
-          >
-            Eğitim Kataloğuna Dön
+          <Link href="/learn" className={secondaryButton}>
+            Eğitimlere dön
           </Link>
         )}
       </div>

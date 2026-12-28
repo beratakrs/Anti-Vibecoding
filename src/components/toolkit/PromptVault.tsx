@@ -2,21 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Copy,
-  Download,
-  KeyRound,
-  Layers,
-  Lock,
-  Sparkles,
-  Unlock,
-} from "lucide-react";
+import { Check, Copy, Download, Lock } from "lucide-react";
 import { getAllCaseScenarios } from "@/data/cases";
 import { LESSONS, LESSON_TRACK_MAP } from "@/data/lessons";
 import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
+import { primaryButton, secondaryButton } from "@/components/ui/styles";
 
 interface VaultPromptItem {
   id: string;
@@ -31,7 +21,9 @@ interface VaultPromptItem {
 
 export function PromptVault() {
   const { cases: caseProgress, lessons: lessonProgress } = useUnifiedProgress();
-  const [filterMode, setFilterMode] = useState<"all" | "unlocked" | "case" | "lesson">("all");
+  const [filterMode, setFilterMode] = useState<
+    "all" | "unlocked" | "case" | "lesson"
+  >("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedBundle, setCopiedBundle] = useState(false);
 
@@ -64,7 +56,6 @@ export function PromptVault() {
   }, [caseProgress.completedSlugs, lessonProgress.completedSlugs]);
 
   const unlockedItems = items.filter((i) => i.unlocked);
-
   const visibleItems = items.filter((item) => {
     if (filterMode === "unlocked") return item.unlocked;
     if (filterMode === "case") return item.sourceType === "case";
@@ -76,8 +67,8 @@ export function PromptVault() {
     const sourceList = unlockedItems.length > 0 ? unlockedItems : items.slice(0, 5);
     const header =
       unlockedItems.length > 0
-        ? `# Anti-Vibecoding Mimari Denetim Kuralları (${unlockedItems.length} Açık Kural)\n# Cursor (.cursorrules) veya Claude (CLAUDE.md) projenin kök dizinine yapıştır.\n\n`
-        : `# Anti-Vibecoding Başlangıç Denetim Kuralları (Örnek Paket)\n# Daha fazla kural açmak için /cases ve /learn modüllerini tamamla.\n\n`;
+        ? `# Anti-Vibecoding Mimari Denetim Kuralları (${unlockedItems.length} Açık Kural)\n# Cursor (.cursorrules) veya Claude (CLAUDE.md) kök dizinine yapıştır.\n\n`
+        : `# Anti-Vibecoding Başlangıç Denetim Kuralları (Örnek Paket)\n\n`;
 
     const body = sourceList
       .map(
@@ -95,7 +86,7 @@ export function PromptVault() {
       setCopiedId(id);
       setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
     } catch {
-      // Ignore clipboard errors
+      // Ignore
     }
   };
 
@@ -122,68 +113,61 @@ export function PromptVault() {
 
   return (
     <div className="space-y-6">
-      {/* Top Vault Banner */}
-      <div className="rounded-2xl border border-indigo-400/25 bg-gradient-to-br from-[#131E38] via-[#10182E] to-[#0B1120] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3 py-0.5 text-[11px] font-semibold text-indigo-200">
-            <KeyRound className="h-3.5 w-3.5" />
-            Açılan Denetim Kuralları: {unlockedItems.length} / {items.length}
+      {/* Quiet Action Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
+        <div className="space-y-1">
+          <div className="font-mono text-[12px] text-slate-400">
+            {unlockedItems.length} / {items.length} kural açık
           </div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-100">
-            AI Denetim Prompt Kasası (.cursorrules / CLAUDE.md)
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Çözdüğün her vaka ve bitirdiğin her görsel dersle yeni bir mimari denetim
-            prompt&apos;unun kilidi açılır. Açtığın tüm kuralları tek tıkla kopyalayıp
-            kendi Cursor veya Claude projene yapıştırabilirsin.
+          <p className="text-[13px] text-slate-500">
+            Çözdüğün her vaka ve bitirdiğin her ders yeni bir denetim kuralının kilidini açar.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={copyMasterBundle}
-            className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-sky-300 transition-colors cursor-pointer"
+            className={primaryButton}
           >
             {copiedBundle ? (
               <>
                 <Check className="h-3.5 w-3.5" />
-                Tüm Kurallar Kopyalandı!
+                Kopyalandı
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
                 {unlockedItems.length > 0
-                  ? `${unlockedItems.length} Açık Kuralı Kopyala`
-                  : "Başlangıç Paketini Kopyala"}
+                  ? `${unlockedItems.length} kuralı kopyala`
+                  : "Başlangıç paketini kopyala"}
               </>
             )}
           </button>
-
           <button
             type="button"
             onClick={downloadMasterFile}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/25 bg-[#0D1528] px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:border-sky-400/45 transition-colors cursor-pointer"
+            className={secondaryButton}
           >
             <Download className="h-3.5 w-3.5" />
-            .md İndir
+            .md indir
           </button>
         </div>
       </div>
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Filter Row */}
+      <div className="flex flex-wrap items-center gap-1 text-[12px]">
         {(
           [
             { id: "all", label: `Tümü (${items.length})` },
-            { id: "unlocked", label: `Kilidi Açık (${unlockedItems.length})` },
+            { id: "unlocked", label: `Açık (${unlockedItems.length})` },
             {
               id: "case",
-              label: `Vaka Prompt'ları (${items.filter((i) => i.sourceType === "case").length})`,
+              label: `Vakalar (${items.filter((i) => i.sourceType === "case").length})`,
             },
             {
               id: "lesson",
-              label: `Ders İpuçları (${items.filter((i) => i.sourceType === "lesson").length})`,
+              label: `Dersler (${items.filter((i) => i.sourceType === "lesson").length})`,
             },
           ] as const
         ).map((tab) => (
@@ -191,10 +175,10 @@ export function PromptVault() {
             key={tab.id}
             type="button"
             onClick={() => setFilterMode(tab.id)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
               filterMode === tab.id
-                ? "border-sky-400/50 bg-sky-500/15 text-sky-100"
-                : "border-slate-400/15 bg-[#0D1528] text-slate-400 hover:text-slate-200"
+                ? "bg-white/[0.08] text-slate-100"
+                : "text-slate-500 hover:text-slate-300"
             }`}
           >
             {tab.label}
@@ -202,119 +186,71 @@ export function PromptVault() {
         ))}
       </div>
 
-      {/* Prompt Cards Grid */}
+      {/* Prompt Rows */}
       {visibleItems.length === 0 ? (
-        <div className="rounded-2xl border border-slate-400/15 bg-[#10182B] p-10 text-center space-y-3">
-          <Sparkles className="h-6 w-6 text-sky-300 mx-auto" />
-          <p className="text-sm text-slate-200 font-medium">
-            Henüz kilidi açılmış kuralın yok!
-          </p>
-          <p className="text-xs text-slate-400">
-            İlk görsel dersini veya başlangıç vakanı 3 dakikada tamamladığında prompt
-            kasan otomatik olarak dolmaya başlar.
-          </p>
+        <p className="py-8 text-[13px] text-slate-500">
+          Henüz açık kuralın yok.{" "}
           <Link
             href="/learn/tarayici-vs-sunucu"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300"
+            className="text-slate-200 underline decoration-white/20 underline-offset-4"
           >
-            İlk Dersi Başlat (3 dk)
-            <ArrowRight className="h-3.5 w-3.5" />
+            İlk dersi başlat →
           </Link>
-        </div>
+        </p>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
           {visibleItems.map((item) => {
             const isCopied = copiedId === item.id;
             return (
-              <div
-                key={item.id}
-                className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all ${
-                  item.unlocked
-                    ? "border-emerald-400/30 bg-[#111D33]"
-                    : "border-slate-400/15 bg-[#0E1629]/85"
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-sky-300">
-                        {item.sourceType === "case" ? (
-                          <Layers className="h-3 w-3" />
-                        ) : (
-                          <BookOpen className="h-3 w-3 text-emerald-300" />
-                        )}
-                        {item.code}
-                      </span>
-                      <span className="rounded-md border border-slate-400/20 bg-[#0A1020] px-2 py-0.5 text-[10px] text-slate-300">
-                        {item.categoryLabel}
-                      </span>
-                    </div>
-
-                    {item.unlocked ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                        <Unlock className="h-3 w-3" />
-                        Kilit Açık
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-medium text-slate-400">
-                        <Lock className="h-3 w-3" />
-                        Kilitli
-                      </span>
-                    )}
+              <div key={item.id} className="space-y-2.5 py-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {item.code}
+                    </span>
+                    <h3 className="text-[14px] font-medium text-slate-200">
+                      {item.title}
+                    </h3>
+                    <span className="text-[11px] text-slate-600">
+                      {item.categoryLabel}
+                    </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-100">{item.title}</h3>
-
                   {item.unlocked ? (
-                    <pre className="rounded-xl border border-slate-400/15 bg-[#080E1C] p-3.5 font-mono text-[11px] leading-relaxed text-slate-200 whitespace-pre-wrap">
-                      {item.promptText}
-                    </pre>
-                  ) : (
-                    <div className="relative rounded-xl border border-slate-400/12 bg-[#080E1C] p-3.5 overflow-hidden">
-                      <pre className="font-mono text-[11px] leading-relaxed text-slate-500 whitespace-pre-wrap blur-[3px] select-none pointer-events-none">
-                        {item.promptText}
-                      </pre>
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#080E1C]/50">
-                        <Link
-                          href={item.href}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/45 bg-[#111B30] px-3.5 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-400 hover:text-slate-950 transition-colors"
-                        >
-                          <Lock className="h-3.5 w-3.5" />
-                          {item.sourceType === "case"
-                            ? "Vakayı Çöz & Kilidi Aç"
-                            : "Dersi Bitir & Kilidi Aç"}
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {item.unlocked && (
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-400/10">
-                    <Link
-                      href={item.href}
-                      className="text-[11px] text-slate-400 hover:text-sky-300 transition-colors"
-                    >
-                      Kaynağa Git →
-                    </Link>
                     <button
                       type="button"
                       onClick={() => copySingle(item.id, item.promptText)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-100 hover:bg-sky-500/25 cursor-pointer transition-colors"
+                      className="inline-flex cursor-pointer items-center gap-1 text-[12px] text-slate-400 hover:text-slate-100"
                     >
                       {isCopied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-300" />
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
                           Kopyalandı
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          Prompt&apos;u Kopyala
+                          Kopyala
                         </>
                       )}
                     </button>
-                  </div>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center gap-1.5 text-[12px] text-slate-400 underline decoration-white/15 underline-offset-4 hover:text-slate-100"
+                    >
+                      <Lock className="h-3 w-3" />
+                      {item.sourceType === "case"
+                        ? "Vakayı çöz & aç →"
+                        : "Dersi bitir & aç →"}
+                    </Link>
+                  )}
+                </div>
+
+                {item.unlocked && (
+                  <pre className="overflow-x-auto rounded border border-white/[0.06] bg-[#080D19] p-3 font-mono text-[11.5px] leading-relaxed text-slate-300 whitespace-pre-wrap">
+                    {item.promptText}
+                  </pre>
                 )}
               </div>
             );
