@@ -10,6 +10,11 @@ import { CASE_05_N_PLUS_ONE_COLLAPSE } from "./case-05-n-plus-one";
 import { CASE_06_COUPON_RACE } from "./case-06-coupon-race";
 import { CASE_07_WEBHOOK_FAKE_PAYMENT } from "./case-07-webhook-fake-payment";
 import { CASE_08_AI_PROMPT_INJECTION } from "./case-08-ai-prompt-injection";
+import { CASE_09_GIT_ROLLBACK } from "./case-09-git-rollback";
+import { CASE_10_VERCEL_ENV_500 } from "./case-10-vercel-env-500";
+import { CASE_11_SQL_INJECTION } from "./case-11-sql-injection";
+import { CASE_12_RATE_LIMIT_STORM } from "./case-12-rate-limit-storm";
+import { CASE_13_CDN_CACHE_LEAK } from "./case-13-cdn-cache-leak";
 
 export interface TreeDomainMeta {
   id: TreeDomainId;
@@ -66,6 +71,11 @@ const ALL_SCENARIOS: CaseScenario[] = [
   CASE_06_COUPON_RACE,
   CASE_07_WEBHOOK_FAKE_PAYMENT,
   CASE_08_AI_PROMPT_INJECTION,
+  CASE_09_GIT_ROLLBACK,
+  CASE_10_VERCEL_ENV_500,
+  CASE_11_SQL_INJECTION,
+  CASE_12_RATE_LIMIT_STORM,
+  CASE_13_CDN_CACHE_LEAK,
 ];
 
 export const CASE_CATALOG: CaseCatalogItem[] = ALL_SCENARIOS.map((s) => ({
@@ -95,6 +105,11 @@ const ACTIVE_SCENARIOS: Record<CaseSlug, CaseScenario> = {
   "coupon-race-condition": CASE_06_COUPON_RACE,
   "webhook-fake-payment": CASE_07_WEBHOOK_FAKE_PAYMENT,
   "ai-prompt-injection-tool": CASE_08_AI_PROMPT_INJECTION,
+  "git-broken-deploy-rollback": CASE_09_GIT_ROLLBACK,
+  "vercel-missing-env-500": CASE_10_VERCEL_ENV_500,
+  "sql-injection-login-bypass": CASE_11_SQL_INJECTION,
+  "bot-rate-limit-storm": CASE_12_RATE_LIMIT_STORM,
+  "cdn-public-cache-leak": CASE_13_CDN_CACHE_LEAK,
 };
 
 export function getCaseScenario(slug: string): CaseScenario | null {

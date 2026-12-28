@@ -9,7 +9,12 @@ export type CaseSlug =
   | "n-plus-one-collapse"
   | "coupon-race-condition"
   | "webhook-fake-payment"
-  | "ai-prompt-injection-tool";
+  | "ai-prompt-injection-tool"
+  | "git-broken-deploy-rollback"
+  | "vercel-missing-env-500"
+  | "sql-injection-login-bypass"
+  | "bot-rate-limit-storm"
+  | "cdn-public-cache-leak";
 
 export type CaseDifficulty = "Başlangıç" | "Kolay" | "Orta" | "Zor";
 

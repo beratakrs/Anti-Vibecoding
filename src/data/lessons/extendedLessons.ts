@@ -560,6 +560,7 @@ export const EXTENDED_LESSONS: LessonModule[] = [
     xpReward: 75,
     devTreeCategory: "security",
     devTreeNodeIds: ["db-relational", "sec-auth"],
+    linkedCaseSlug: "sql-injection-login-bypass",
     analogy: {
       headline: "SQL Injection = Form Kutusuna Cevap Yerine Yeni Emir Yazmak",
       subtitle:
@@ -774,6 +775,7 @@ export const EXTENDED_LESSONS: LessonModule[] = [
     xpReward: 45,
     devTreeCategory: "tools",
     devTreeNodeIds: ["tools"],
+    linkedCaseSlug: "git-broken-deploy-rollback",
     analogy: {
       headline: "Git Commit = Oyun Kayıt Noktası (Save Point), Branch = Paralel Evren",
       subtitle:
@@ -884,6 +886,7 @@ export const EXTENDED_LESSONS: LessonModule[] = [
     xpReward: 75,
     devTreeCategory: "systems",
     devTreeNodeIds: ["sd-scalability"],
+    linkedCaseSlug: "cdn-public-cache-leak",
     analogy: {
       headline: "Cache = Sık İstenen Kahveyi Termosta Hazır Tutmak",
       subtitle:
