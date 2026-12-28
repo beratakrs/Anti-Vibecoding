@@ -21,27 +21,27 @@ export const WORKBENCH_META: Record<
   "browser-devtools": {
     label: "Browser F12 DevTools",
     shortLabel: "F12 DevTools",
-    badgeClass: "border-sky-400/35 bg-sky-500/12 text-sky-200",
+    badgeClass: "border-white/[0.1] bg-white/[0.04] text-slate-300",
   },
   "sql-studio": {
     label: "PostgreSQL / SQL Studio",
     shortLabel: "SQL Studio",
-    badgeClass: "border-emerald-400/35 bg-emerald-500/12 text-emerald-200",
+    badgeClass: "border-white/[0.1] bg-white/[0.04] text-slate-300",
   },
   "terminal-shell": {
     label: "Ubuntu / Bash Terminal",
-    shortLabel: "Terminal CLI",
-    badgeClass: "border-amber-400/35 bg-amber-500/12 text-amber-200",
+    shortLabel: "Terminal",
+    badgeClass: "border-white/[0.1] bg-white/[0.04] text-slate-300",
   },
   "server-logs": {
     label: "Server Observability & Logs",
     shortLabel: "Server Logs",
-    badgeClass: "border-indigo-400/35 bg-indigo-500/12 text-indigo-200",
+    badgeClass: "border-white/[0.1] bg-white/[0.04] text-slate-300",
   },
   "ai-trace": {
     label: "AI Agent Trace Inspector",
     shortLabel: "AI Trace",
-    badgeClass: "border-purple-400/35 bg-purple-500/12 text-purple-200",
+    badgeClass: "border-white/[0.1] bg-white/[0.04] text-slate-300",
   },
 };
 

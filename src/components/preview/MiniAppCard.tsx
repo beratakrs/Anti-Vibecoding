@@ -1,7 +1,8 @@
 "use client";
 
-import { Play, RotateCcw, Sparkles, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
+import { Play, RotateCcw, Loader2 } from "lucide-react";
 import type { MiniAppConfig, SimulatorStage } from "@/types/case";
+import { primaryButton, secondaryButton } from "@/components/ui/styles";
 
 interface MiniAppCardProps {
   config: MiniAppConfig;
@@ -23,56 +24,50 @@ export function MiniAppCard({
   const readyToRetest = stage === "fix_applied";
 
   const buttonLabel = isRunning
-    ? "İstek Gönderiliyor..."
+    ? "İstek gönderiliyor…"
     : readyToRetest
-    ? "Düzeltmeyi Test Et"
+    ? "Düzeltmeyi test et"
     : showFixedResult
-    ? "Tekrar Çalıştır"
+    ? "Tekrar çalıştır"
     : config.actionButtonLabel;
 
+  const isPrimaryAction = stage === "idle" || readyToRetest;
+
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-400/15 bg-[#111B30]/95 overflow-hidden">
-      {/* Simulated Browser Chrome */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-400/12 bg-[#152038] px-3.5 py-2">
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-600/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-600/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-600/80" />
-        </div>
-        <div className="flex-1 truncate rounded-md border border-slate-400/12 bg-[#0B1120]/80 px-2.5 py-0.5 font-mono text-[11px] text-slate-400">
+    <div
+      className={`overflow-hidden rounded-lg border bg-[#0F1729] transition-colors ${
+        isPrimaryAction ? "border-white/25" : "border-white/[0.08]"
+      }`}
+    >
+      {/* Minimal Browser Top Bar */}
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0B1222] px-3 py-2">
+        <span className="truncate font-mono text-[11px] text-slate-500">
           {config.urlBar}
-        </div>
+        </span>
         <button
           type="button"
           onClick={onReset}
           title="Simülasyonu sıfırla"
-          className="rounded-md p-1 text-slate-400 hover:bg-slate-700/50 hover:text-slate-200 cursor-pointer"
+          className="cursor-pointer rounded p-1 text-slate-500 transition-colors hover:text-slate-200"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Mini App Body */}
-      <div className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">
-              <Sparkles className="h-3.5 w-3.5" />
-            </div>
-            <span className="text-xs font-semibold text-slate-100">
-              {config.appName}
-            </span>
-          </div>
-          <span className="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-400 border border-slate-600/25">
-            Canlı Önizleme
+      {/* Body */}
+      <div className="space-y-3 p-4">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[13px] font-medium text-slate-200">
+            {config.appName}
+          </span>
+          <span className="font-mono text-[10px] text-slate-600">
+            simülasyon
           </span>
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-400">
-            {config.promptLabel}
-          </label>
-          <div className="rounded-xl border border-slate-400/15 bg-[#0B1120]/75 p-2.5 text-xs leading-relaxed text-slate-300">
+          <div className="text-[11px] text-slate-500">{config.promptLabel}</div>
+          <div className="rounded border border-white/[0.07] bg-[#090F1E] p-2.5 font-mono text-[12px] leading-relaxed text-slate-300">
             {config.sampleInput}
           </div>
         </div>
@@ -81,48 +76,43 @@ export function MiniAppCard({
           type="button"
           disabled={isRunning}
           onClick={onTrigger}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer disabled:opacity-60 ${
-            readyToRetest
-              ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.3)]"
-              : stage === "idle"
-              ? "bg-sky-400 text-slate-950 hover:bg-sky-300 shadow-[0_0_20px_rgba(56,189,248,0.28)]"
-              : "bg-slate-800 text-slate-100 border border-slate-600/40 hover:bg-slate-700"
+          className={`w-full justify-center disabled:opacity-60 ${
+            isPrimaryAction ? primaryButton : secondaryButton
           }`}
         >
           {isRunning ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <Play className="h-3.5 w-3.5 fill-current" />
+            <Play className="h-3.5 w-3.5" />
           )}
           {buttonLabel}
         </button>
 
-        {/* Simulated App Output */}
+        {/* Broken Output */}
         {showBrokenResult && (
-          <div className="rounded-xl border border-rose-400/30 bg-rose-500/8 p-3 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-rose-300">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          <div className="space-y-1.5 border-l-2 border-rose-500/70 pl-3 text-[12px]">
+            <div className="font-mono text-[11px] text-rose-400">
               {config.brokenOutput.statusBadge}
             </div>
-            <pre className="whitespace-pre-wrap font-sans text-xs text-slate-200 leading-relaxed">
+            <pre className="whitespace-pre-wrap font-sans text-slate-200 leading-relaxed">
               {config.brokenOutput.text}
             </pre>
-            <p className="text-[11px] text-rose-200/80 pt-1 border-t border-rose-400/15">
+            <p className="text-[11.5px] text-slate-400">
               {config.brokenOutput.subtext}
             </p>
           </div>
         )}
 
+        {/* Fixed Output */}
         {showFixedResult && (
-          <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+          <div className="space-y-1.5 border-l-2 border-emerald-500/70 pl-3 text-[12px]">
+            <div className="font-mono text-[11px] text-emerald-400">
               {config.fixedOutput.statusBadge}
             </div>
-            <pre className="whitespace-pre-wrap font-sans text-xs text-slate-100 leading-relaxed">
+            <pre className="whitespace-pre-wrap font-sans text-slate-200 leading-relaxed">
               {config.fixedOutput.text}
             </pre>
-            <p className="text-[11px] text-emerald-200/85 pt-1 border-t border-emerald-400/15">
+            <p className="text-[11.5px] text-slate-400">
               {config.fixedOutput.subtext}
             </p>
           </div>
