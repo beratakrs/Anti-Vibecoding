@@ -47,7 +47,20 @@ export type SimulatorStage =
   | "fix_verified"
   | "completed";
 
-export type EvidenceSource = "network" | "sources" | "database";
+export type WorkbenchType =
+  | "browser-devtools"
+  | "sql-studio"
+  | "terminal-shell"
+  | "server-logs"
+  | "ai-trace";
+
+export type EvidenceSource =
+  | "network"
+  | "sources"
+  | "database"
+  | "terminal"
+  | "server-logs"
+  | "ai-trace";
 
 export type NodeLayer = "client" | "edge" | "server" | "database" | "external";
 
@@ -158,11 +171,38 @@ export interface DatabaseQueryInspection {
   isPolicyEvidence?: boolean;
 }
 
+export interface TerminalCommandSnapshot {
+  id: string;
+  command: string;
+  label: string;
+  cwd?: string;
+  lines: Array<{
+    text: string;
+    tone?: "neutral" | "info" | "warn" | "danger" | "secure";
+    isEvidence?: boolean;
+    evidenceHint?: string;
+  }>;
+}
+
+export interface AiTraceSnapshot {
+  sessionUser: string;
+  userMessage: string;
+  systemPrompt: string;
+  toolName: string;
+  toolArgsJson: string;
+  toolArgsIsEvidence?: boolean;
+  toolArgsHint?: string;
+  toolResultSummary: string;
+  status: "leaked" | "secure";
+}
+
 export interface DevToolsSnapshot {
   network: NetworkRequestEntry[];
   console: ConsoleLogEntry[];
   sources: SourceFile[];
   database?: DatabaseQueryInspection;
+  terminal?: TerminalCommandSnapshot[];
+  aiTrace?: AiTraceSnapshot;
 }
 
 export interface FixOption {
@@ -223,6 +263,7 @@ export interface CaseScenario {
   xpReward: number;
   estimatedMinutes: number;
   availability: CaseAvailability;
+  workbenchType?: WorkbenchType;
   defaultDevToolsTab?: "network" | "console" | "sources" | "database";
   briefing: {
     context: string;
@@ -261,6 +302,7 @@ export interface CaseCatalogItem {
   xpReward: number;
   estimatedMinutes: number;
   availability: CaseAvailability;
+  workbenchType?: WorkbenchType;
 }
 
 export interface CaseAttemptRecord {

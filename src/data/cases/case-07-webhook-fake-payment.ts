@@ -12,6 +12,7 @@ export const CASE_07_WEBHOOK_FAKE_PAYMENT: CaseScenario = {
   xpReward: 450,
   estimatedMinutes: 6,
   availability: "active",
+  workbenchType: "server-logs",
   defaultDevToolsTab: "network",
   briefing: {
     context:

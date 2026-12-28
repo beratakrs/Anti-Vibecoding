@@ -12,6 +12,7 @@ export const CASE_00B_HIDDEN_ADMIN_BUTTON: CaseScenario = {
   xpReward: 60,
   estimatedMinutes: 3,
   availability: "active",
+  workbenchType: "server-logs",
   defaultDevToolsTab: "network",
   briefing: {
     context:

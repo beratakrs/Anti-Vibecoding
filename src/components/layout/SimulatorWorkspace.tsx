@@ -8,6 +8,8 @@ import {
   Clock,
   ArrowLeft,
   Trophy,
+  Compass,
+  HelpCircle,
 } from "lucide-react";
 import { getCaseScenario } from "@/data/cases";
 import {
@@ -27,7 +29,7 @@ import type {
 import { SiteNavbar } from "@/components/layout/SiteNavbar";
 import { ArchitectureFlow } from "@/components/flow/ArchitectureFlow";
 import { MiniAppCard } from "@/components/preview/MiniAppCard";
-import { FakeDevTools } from "@/components/devtools/FakeDevTools";
+import { CaseWorkbench, WORKBENCH_META } from "@/components/workbench/CaseWorkbench";
 import { AuditFixPanel } from "@/components/audit/AuditFixPanel";
 
 const ARENA_STEPS = [
@@ -46,9 +48,11 @@ export function SimulatorWorkspace({ slug }: SimulatorWorkspaceProps) {
   const [sim, setSim] = useState<SimulatorState>(() =>
     createInitialSimulatorState(slug)
   );
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
     setSim(createInitialSimulatorState(slug));
+    setShowHint(false);
   }, [slug]);
 
   const handleTriggerRequest = useCallback(() => {
@@ -175,6 +179,21 @@ export function SimulatorWorkspace({ slug }: SimulatorWorkspaceProps) {
   const activeFlow = getActiveFlow(scenario, sim.stage);
   const activeDevTools = getActiveDevTools(scenario, sim.stage);
   const currentStep = getDetectiveStepNumber(sim.stage);
+  const workbenchType = scenario.workbenchType ?? "browser-devtools";
+  const wbMeta = WORKBENCH_META[workbenchType];
+
+  const spotlightInstruction =
+    sim.stage === "idle" || sim.stage === "running_broken"
+      ? `Adım 1/4: Sol alttaki "${scenario.miniApp.actionButtonLabel}" butonuna bas ve sistemin canlıda nasıl kırıldığını izle.`
+      : sim.stage === "incident_exposed"
+      ? `Adım 2/4: Alttaki ${wbMeta.label} panelinde kırmızı "KANIT — TIKLA" işaretli satıra tıklayarak kök nedeni yakala.`
+      : sim.stage === "evidence_found"
+      ? `Adım 3/4: Kanıt yakalandı! Aşağıdaki mimari çözüm seçeneklerinden doğru olanı seç.`
+      : sim.stage === "fix_applied" || sim.stage === "running_fixed"
+      ? `Adım 3/4: Düzeltme uygulandı! Şimdi "Güvenli Akışı Test Et" butonuna basıp doğrulamayı tamamla.`
+      : sim.stage === "fix_verified"
+      ? `Adım 4/4: Sistem doğrulandı! Son olarak AI'a bu hatayı kalıcı düzelttirecek doğru mimari görevi seç.`
+      : `Vaka tamamlandı! Post-mortem özetini inceleyebilir ve AI denetim prompt'unu kopyalayabilirsin.`;
 
   return (
     <div className="min-h-screen bg-[#0B1120] text-slate-100">
@@ -235,7 +254,50 @@ export function SimulatorWorkspace({ slug }: SimulatorWorkspaceProps) {
       </div>
 
       {/* Main Arena Layout */}
-      <main className="relative mx-auto max-w-[1440px] px-4 sm:px-6 py-5">
+      <main className="relative mx-auto max-w-[1440px] px-4 sm:px-6 py-5 space-y-4">
+        {/* Active Spotlight Mission Banner — crystal-clear next action */}
+        <div className="rounded-2xl border border-sky-400/35 bg-gradient-to-r from-[#11203B] via-[#101B32] to-[#0D1629] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-[0_8px_28px_rgba(2,6,23,0.4)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-400/15 text-sky-300 border border-sky-400/35">
+              <Compass className="h-4 w-4" />
+            </span>
+            <p className="text-xs sm:text-sm font-medium text-slate-100 leading-snug">
+              {spotlightInstruction}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${wbMeta.badgeClass}`}
+            >
+              Araç: {wbMeta.shortLabel}
+            </span>
+            {sim.stage !== "completed" && (
+              <button
+                type="button"
+                onClick={() => setShowHint((p) => !p)}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/20 cursor-pointer transition-colors"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                {showHint ? "İpucunu Gizle" : "İpucu"}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showHint && sim.stage !== "completed" && (
+          <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+            <strong className="text-amber-200">İpucu:</strong>{" "}
+            {sim.stage === "idle"
+              ? `Sol sütundaki "${scenario.miniApp.actionButtonLabel}" butonuna tıkla.`
+              : sim.stage === "incident_exposed"
+              ? scenario.evidencePrompt.instruction
+              : sim.stage === "evidence_found"
+              ? "Kozmetik veya sadece tarayıcıda gizleme yapan seçenekler tuzaktır; kök nedeni sunucu veya veritabanı katmanında çözen seçeneği seç."
+              : "AI'a belirsiz şikayet değil, dosya/katman/kural belirten net mimari spesifikasyon ver."}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Left Rail: Briefing + MiniApp */}
           <aside className="xl:col-span-4 space-y-4">
@@ -284,15 +346,23 @@ export function SimulatorWorkspace({ slug }: SimulatorWorkspaceProps) {
               </div>
             </section>
 
-            <MiniAppCard
-              config={scenario.miniApp}
-              stage={sim.stage}
-              onTrigger={handleTriggerRequest}
-              onReset={handleReset}
-            />
+            <div
+              className={`rounded-2xl transition-all ${
+                sim.stage === "idle"
+                  ? "ring-2 ring-sky-400/55 shadow-[0_0_24px_rgba(56,189,248,0.18)]"
+                  : ""
+              }`}
+            >
+              <MiniAppCard
+                config={scenario.miniApp}
+                stage={sim.stage}
+                onTrigger={handleTriggerRequest}
+                onReset={handleReset}
+              />
+            </div>
           </aside>
 
-          {/* Main Stage: Flow Canvas + Audit/Direct-AI Panel + 4-Tab F12 DevTools */}
+          {/* Main Stage: Flow Canvas + Audit/Direct-AI Panel + Domain-Specific Workbench */}
           <section className="xl:col-span-8 space-y-4">
             <ArchitectureFlow
               graph={activeFlow}
@@ -303,29 +373,46 @@ export function SimulatorWorkspace({ slug }: SimulatorWorkspaceProps) {
               }
             />
 
-            <AuditFixPanel
-              scenario={scenario}
-              stage={sim.stage}
-              selectedFixId={sim.selectedFixId}
-              wrongFixMessage={sim.wrongFixMessage}
-              selectedAiOptionId={sim.selectedAiOptionId}
-              wrongAiMessage={sim.wrongAiMessage}
-              earnedXp={sim.lastEarnedXp}
-              bonusXp={sim.lastBonusXp}
-              rankedUpTo={sim.rankedUpTo}
-              onSelectFix={handleSelectFix}
-              onRetest={handleTriggerRequest}
-              onSelectAiOption={handleSelectAiOption}
-            />
+            <div
+              className={`rounded-2xl transition-all ${
+                sim.stage === "evidence_found" || sim.stage === "fix_verified"
+                  ? "ring-2 ring-sky-400/55 shadow-[0_0_24px_rgba(56,189,248,0.16)]"
+                  : ""
+              }`}
+            >
+              <AuditFixPanel
+                scenario={scenario}
+                stage={sim.stage}
+                selectedFixId={sim.selectedFixId}
+                wrongFixMessage={sim.wrongFixMessage}
+                selectedAiOptionId={sim.selectedAiOptionId}
+                wrongAiMessage={sim.wrongAiMessage}
+                earnedXp={sim.lastEarnedXp}
+                bonusXp={sim.lastBonusXp}
+                rankedUpTo={sim.rankedUpTo}
+                onSelectFix={handleSelectFix}
+                onRetest={handleTriggerRequest}
+                onSelectAiOption={handleSelectAiOption}
+              />
+            </div>
 
-            <FakeDevTools
-              snapshot={activeDevTools}
-              stage={sim.stage}
-              defaultTab={scenario.defaultDevToolsTab}
-              evidenceInstruction={scenario.evidencePrompt.instruction}
-              evidenceCapturedFrom={sim.evidenceCapturedFrom}
-              onCaptureEvidence={handleCaptureEvidence}
-            />
+            <div
+              className={`rounded-2xl transition-all ${
+                sim.stage === "incident_exposed"
+                  ? "ring-2 ring-rose-400/60 shadow-[0_0_28px_rgba(244,63,94,0.18)]"
+                  : ""
+              }`}
+            >
+              <CaseWorkbench
+                workbenchType={workbenchType}
+                snapshot={activeDevTools}
+                stage={sim.stage}
+                defaultTab={scenario.defaultDevToolsTab}
+                evidenceInstruction={scenario.evidencePrompt.instruction}
+                evidenceCapturedFrom={sim.evidenceCapturedFrom}
+                onCaptureEvidence={handleCaptureEvidence}
+              />
+            </div>
           </section>
         </div>
       </main>

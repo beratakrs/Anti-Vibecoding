@@ -12,6 +12,7 @@ export const CASE_02_RLS_OPEN_DOOR: CaseScenario = {
   xpReward: 200,
   estimatedMinutes: 5,
   availability: "active",
+  workbenchType: "sql-studio",
   defaultDevToolsTab: "database",
   briefing: {
     context:

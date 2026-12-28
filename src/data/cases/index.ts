@@ -80,6 +80,7 @@ export const CASE_CATALOG: CaseCatalogItem[] = ALL_SCENARIOS.map((s) => ({
   xpReward: s.xpReward,
   estimatedMinutes: s.estimatedMinutes,
   availability: s.availability,
+  workbenchType: s.workbenchType ?? "browser-devtools",
 }));
 
 const ACTIVE_SCENARIOS: Record<CaseSlug, CaseScenario> = {

@@ -12,6 +12,7 @@ export const CASE_05_N_PLUS_ONE_COLLAPSE: CaseScenario = {
   xpReward: 350,
   estimatedMinutes: 6,
   availability: "active",
+  workbenchType: "sql-studio",
   defaultDevToolsTab: "database",
   briefing: {
     context:

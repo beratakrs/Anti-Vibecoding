@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { ARCHITECTURE_TREE_DOMAINS, CASE_CATALOG } from "@/data/cases";
+import { WORKBENCH_META } from "@/components/workbench/CaseWorkbench";
 import { useUnifiedProgress } from "@/hooks/useUnifiedProgress";
 import { getRankForXp } from "@/engine/rankEngine";
 import type { CaseDifficulty, TreeDomainId } from "@/types/case";
@@ -200,10 +201,19 @@ export function CasesCatalogView() {
                   <p className="text-xs text-slate-400">{item.tagline}</p>
                 </div>
 
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 flex flex-wrap items-center gap-1.5">
                   <span className="inline-block rounded-md border border-slate-500/25 bg-slate-800/70 px-2 py-0.5 text-[11px] text-slate-300">
                     {item.category}
                   </span>
+                  {item.workbenchType && (
+                    <span
+                      className={`inline-block rounded-md border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold ${
+                        WORKBENCH_META[item.workbenchType].badgeClass
+                      }`}
+                    >
+                      {WORKBENCH_META[item.workbenchType].shortLabel}
+                    </span>
+                  )}
                 </div>
 
                 <div className="md:col-span-1">

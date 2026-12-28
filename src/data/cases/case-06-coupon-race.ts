@@ -12,6 +12,7 @@ export const CASE_06_COUPON_RACE: CaseScenario = {
   xpReward: 400,
   estimatedMinutes: 6,
   availability: "active",
+  workbenchType: "sql-studio",
   defaultDevToolsTab: "database",
   briefing: {
     context:

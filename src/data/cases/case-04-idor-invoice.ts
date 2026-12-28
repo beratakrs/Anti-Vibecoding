@@ -12,6 +12,7 @@ export const CASE_04_IDOR_INVOICE: CaseScenario = {
   xpReward: 220,
   estimatedMinutes: 5,
   availability: "active",
+  workbenchType: "server-logs",
   defaultDevToolsTab: "database",
   briefing: {
     context:
